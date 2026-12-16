@@ -57,7 +57,7 @@ Yêu cầu: Flutter SDK, Android Studio (Android SDK + một máy ảo Android) 
 thoại Android bật USB debugging. Kiểm tra bằng `flutter doctor`.
 
 ```powershell
-git clone https://github.com/<tai-khoan-truong-nhom>/dau-gia-app.git
+git clone https://github.com/KhangDuyNguyen/dau-gia-app.git
 cd dau-gia-app
 git checkout develop
 flutter pub get
