@@ -1,0 +1,67 @@
+# Phân công công việc (14 ngày)
+
+> Ghi chú: bản này được soạn theo nhánh/module đã thống nhất (khang-auth, dat-auction,
+> duong-bidding, hoang-profile). Nếu nhóm có bản "Phần B" chi tiết hơn thì cập nhật lại file này.
+
+Đánh dấu `[x]` khi xong và đã merge vào `develop`. Mỗi việc nên là 1 hoặc vài commit nhỏ.
+
+## Mốc chung
+
+| Ngày | Mốc |
+|---|---|
+| 1 | Khung dự án, Firebase, repo GitHub, mọi người clone và chạy được app |
+| 2–9 | Làm chức năng theo module, PR vào `develop` mỗi tối |
+| 10 | Đóng băng tính năng: ghép luồng đầy đủ đăng nhập → đăng bán → đặt giá → kết thúc |
+| 11–12 | Thử nhiều máy cùng lúc (2 máy ảo / máy ảo + điện thoại), sửa lỗi |
+| 13 | Merge `develop` → `main`, quay video demo, viết báo cáo |
+| 14 | Dự phòng, kiểm tra lại README (bảng trạng thái), nộp bài |
+
+## Khang — `feature/khang-auth` (trưởng nhóm)
+
+- [ ] Tạo project Firebase, bật Auth (Email/Password, Phone), Firestore, publish rules
+- [ ] Gửi `firebase_options.dart` + `google-services.json` cho nhóm, thêm SHA-1 của từng người
+- [ ] `FirebaseAuthService`: registerWithEmail (tạo `users/{uid}` qua UserService), sendEmailVerification
+- [ ] Màn hình Đăng ký + validate form
+- [ ] Màn hình Xác minh email (kiểm tra lại, gửi lại)
+- [ ] Màn hình Đăng nhập email, chặn tài khoản chưa xác minh, nhớ email (shared_preferences)
+- [ ] OTP: PhoneLoginScreen (gửi mã) + OtpVerifyScreen (nhập mã, gửi lại sau 60s)
+- [ ] Quên mật khẩu
+- [ ] Đăng xuất; `AuthProvider` + redirect trong `app_router.dart`
+- [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`)
+- [ ] Hằng ngày: review & merge PR vào `develop`
+
+## Đạt — `feature/dat-auction`
+
+- [ ] `FirestoreAuctionService`: createAuction, watchAuctions, watchAuction, watchAuctionsBySeller, update/delete
+- [ ] `ImageHelper.pickAndCompressToBase64` (image_picker + flutter_image_compress, < 300KB)
+- [ ] Màn hình Đăng sản phẩm: form + chọn ảnh/URL + chọn thời gian kết thúc
+- [ ] Màn hình Danh sách (StreamBuilder, card sản phẩm, chip danh mục)
+- [ ] Màn hình Tìm kiếm/lọc/sắp xếp (`AuctionFilter`)
+- [ ] Màn hình Chi tiết: thông tin sản phẩm realtime, ghép các widget bidding của Dương
+- [ ] Widget card sản phẩm dùng chung (Hoàng dùng lại cho Đấu giá của tôi/Yêu thích)
+
+## Dương — `feature/duong-bidding`
+
+- [ ] `FirestoreBidService.placeBid` bằng **transaction** (kiểm tra giá, giờ, chủ phiên)
+- [ ] `watchBids` realtime, widget `BidHistoryList`
+- [ ] `BidPanel`: gợi ý giá tối thiểu, nút +bước giá, báo lỗi/thành công
+- [ ] `CountdownTimer` đếm từng giây, gọi `onEnded`
+- [ ] `closeAuctionIfExpired` bằng transaction; hiển thị người thắng khi phiên kết thúc
+- [ ] `BidProvider` (trạng thái đang gửi, lỗi)
+- [ ] Kịch bản thử 2 máy đặt giá cùng lúc, ghi kết quả vào báo cáo
+
+## Hoàng — `feature/hoang-profile`
+
+- [ ] `FirestoreUserService`: getUser, watchUser, createOrUpdateUser, updateUser
+- [ ] Màn hình Hồ sơ (ảnh, tên, email, SĐT) realtime
+- [ ] Màn hình Sửa hồ sơ + đổi ảnh đại diện (dùng `ImageHelper`)
+- [ ] `SqfliteLocalDbService`: bảng favorites, recently_viewed
+- [ ] Màn hình Yêu thích + Đã xem gần đây
+- [ ] Màn hình Đấu giá của tôi
+- [ ] Màn hình Cài đặt (sáng/tối đã có sẵn, kiểm tra trên máy)
+
+## Việc chung cuối kỳ
+
+- [ ] Cập nhật bảng chức năng trong README (Hoàn thành / Chưa hoàn thiện) — trung thực
+- [ ] Video demo: đăng ký + xác minh email, OTP, đăng bán, 2 máy đặt giá realtime, kết thúc phiên, hồ sơ
+- [ ] Báo cáo: kiến trúc, cấu trúc Firestore, rules, transaction, ảnh chụp màn hình, phân công

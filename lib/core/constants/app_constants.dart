@@ -1,0 +1,51 @@
+/// Hằng số dùng chung cho toàn app.
+library;
+
+class AppConstants {
+  AppConstants._();
+
+  static const String appName = 'Đấu Giá Online';
+
+  /// Ảnh lưu base64 trong Firestore phải nhỏ hơn mức này (không dùng Storage).
+  static const int maxImageBytes = 300 * 1024;
+
+  /// Bước giá mặc định (VND) khi người bán không nhập.
+  static const int defaultBidIncrement = 10000;
+
+  static const List<String> categories = [
+    'Điện tử',
+    'Thời trang',
+    'Đồ gia dụng',
+    'Sách',
+    'Đồ sưu tầm',
+    'Khác',
+  ];
+}
+
+/// Tên collection Firestore. Cấu trúc:
+///   users/{uid}
+///   auctions/{auctionId}
+///   auctions/{auctionId}/bids/{bidId}
+class FirestoreCollections {
+  FirestoreCollections._();
+
+  static const String users = 'users';
+  static const String auctions = 'auctions';
+  static const String bids = 'bids';
+}
+
+/// Trạng thái phiên đấu giá (trường `status` của auction).
+class AuctionStatus {
+  AuctionStatus._();
+
+  static const String active = 'active';
+  static const String ended = 'ended';
+}
+
+/// Khóa shared_preferences.
+class PrefKeys {
+  PrefKeys._();
+
+  static const String themeMode = 'theme_mode';
+  static const String lastEmail = 'last_email';
+}
