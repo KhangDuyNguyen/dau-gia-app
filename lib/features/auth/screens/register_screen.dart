@@ -111,7 +111,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: Icon(Icons.lock_outline),
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) => Validators.confirmPassword(v, _passwordCtrl.text),
+                validator: (v) =>
+                    Validators.confirmPassword(v, _passwordCtrl.text),
               ),
             ],
           ),

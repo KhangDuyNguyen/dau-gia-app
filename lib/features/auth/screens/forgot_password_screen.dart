@@ -33,7 +33,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final ok = await context.read<AuthProvider>().resetPassword(_emailCtrl.text);
+    final ok = await context.read<AuthProvider>().resetPassword(
+      _emailCtrl.text,
+    );
     if (ok && mounted) setState(() => _sent = true);
   }
 

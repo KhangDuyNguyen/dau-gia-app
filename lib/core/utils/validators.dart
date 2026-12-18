@@ -48,8 +48,13 @@ class Validators {
   ///   0912345678   -> +84912345678
   ///   84912345678  -> +84912345678
   ///   +84912345678 -> +84912345678
+  /// Số quốc tế khác (+1, +44, ...) được giữ nguyên để dùng được số điện thoại
+  /// test khai báo trong Firebase, vd. +1 650-555-3434 -> +16505553434.
   static String? normalizePhone(String? input) {
     var v = (input ?? '').replaceAll(RegExp(r'[\s\-.()]'), '');
+    if (v.startsWith('+') && !v.startsWith('+84')) {
+      return RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(v) ? v : null;
+    }
     if (v.startsWith('+84')) {
       v = v.substring(3);
     } else if (v.startsWith('84')) {
