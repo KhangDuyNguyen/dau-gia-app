@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/auction/auction_routes.dart';
+import '../../features/auth/auth_gate.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/profile/profile_routes.dart';
 import '../../providers/auth_provider.dart';
@@ -14,28 +15,15 @@ class AppRouter {
 
   static GoRouter create(AuthProvider auth) {
     return GoRouter(
-      initialLocation: AppRoutes.login,
+      initialLocation: AppRoutes.splash,
       refreshListenable: auth,
-      redirect: (context, state) {
-        // Chưa biết trạng thái đăng nhập (Firebase chưa trả lời) thì chờ.
-        if (!auth.initialized) return null;
-
-        final loc = state.matchedLocation;
-        final onAuthPage = authPaths.contains(loc);
-
-        // 1) Chưa đăng nhập: chỉ được ở các trang auth (trừ trang chờ xác minh email).
-        if (!auth.isLoggedIn) {
-          if (onAuthPage && loc != AppRoutes.verifyEmail) return null;
-          return AppRoutes.login;
-        }
-        // 2) Đã đăng nhập bằng email nhưng chưa xác minh: chỉ ở trang xác minh.
-        if (auth.needsEmailVerification) {
-          return loc == AppRoutes.verifyEmail ? null : AppRoutes.verifyEmail;
-        }
-        // 3) Đã đăng nhập và hợp lệ: không cần ở các trang auth nữa.
-        if (onAuthPage) return AppRoutes.home;
-        return null;
-      },
+      // AuthGate: Splash -> Login / Xác minh email / Home (xem auth_gate.dart).
+      redirect: (context, state) => authGateRedirect(
+        initialized: auth.initialized,
+        loggedIn: auth.isLoggedIn,
+        needsEmailVerification: auth.needsEmailVerification,
+        location: state.matchedLocation,
+      ),
       routes: [
         GoRoute(
           path: AppRoutes.home,
