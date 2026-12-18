@@ -48,4 +48,7 @@ class PrefKeys {
 
   static const String themeMode = 'theme_mode';
   static const String lastEmail = 'last_email';
+
+  /// false: lần mở app sau sẽ đăng xuất phiên cũ (ô "Ghi nhớ đăng nhập").
+  static const String rememberMe = 'remember_me';
 }

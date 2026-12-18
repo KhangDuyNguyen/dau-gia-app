@@ -51,6 +51,13 @@ abstract class AuthService {
   Future<void> signOut();
 }
 
+/// Chế độ demo OTP: chỉ dùng số điện thoại test khai báo trong Firebase Console
+/// (Authentication > Sign-in method > Phone > Phone numbers for testing), bỏ qua
+/// bước kiểm tra app (Play Integrity / reCAPTCHA) nên chạy được trên máy ảo.
+/// Bật bằng: `flutter run --dart-define=PHONE_TEST_MODE=true`.
+/// Khi bật, số điện thoại thật KHÔNG nhận được SMS.
+const bool kPhoneTestMode = bool.fromEnvironment('PHONE_TEST_MODE');
+
 /// Lỗi xác thực đã được dịch sang tiếng Việt để hiển thị cho người dùng.
 class AuthFailure implements Exception {
   const AuthFailure(this.message);

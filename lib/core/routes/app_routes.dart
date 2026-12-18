@@ -3,6 +3,8 @@ class AppRoutes {
   AppRoutes._();
 
   // auth (Khang)
+  /// Màn chờ lúc mở app, trong khi Firebase khôi phục phiên đăng nhập.
+  static const String splash = '/';
   static const String login = '/login';
   static const String register = '/register';
   static const String phoneLogin = '/phone-login';
