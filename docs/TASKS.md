@@ -20,14 +20,14 @@
 
 - [ ] Tạo project Firebase, bật Auth (Email/Password, Phone), Firestore, publish rules
 - [ ] Gửi `firebase_options.dart` + `google-services.json` cho nhóm, thêm SHA-1 của từng người
-- [ ] `FirebaseAuthService`: registerWithEmail (tạo `users/{uid}` qua UserService), sendEmailVerification
-- [ ] Màn hình Đăng ký + validate form
-- [ ] Màn hình Xác minh email (kiểm tra lại, gửi lại)
-- [ ] Màn hình Đăng nhập email, chặn tài khoản chưa xác minh, nhớ email (shared_preferences)
-- [ ] OTP: PhoneLoginScreen (gửi mã) + OtpVerifyScreen (nhập mã, gửi lại sau 60s)
-- [ ] Quên mật khẩu
-- [ ] Đăng xuất; `AuthProvider` + redirect trong `app_router.dart`
-- [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`)
+- [ ] `FirebaseAuthService`: registerWithEmail (tạo `users/{uid}` qua UserService), sendEmailVerification — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] Màn hình Đăng ký + validate form — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] Màn hình Xác minh email (kiểm tra lại, gửi lại) — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] Màn hình Đăng nhập email, chặn tài khoản chưa xác minh, nhớ email (shared_preferences) — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] OTP: PhoneLoginScreen (gửi mã) + OtpVerifyScreen (nhập mã, gửi lại sau 60s) — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] Quên mật khẩu — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] Đăng xuất; `AuthProvider` + redirect trong `app_router.dart` — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`) — _đã code (18/12), chờ chạy thử với Firebase thật_
 - [ ] Hằng ngày: review & merge PR vào `develop`
 
 ## Đạt — `feature/dat-auction`
