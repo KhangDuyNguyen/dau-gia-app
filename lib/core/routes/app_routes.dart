@@ -20,6 +20,8 @@ class AppRoutes {
   static const String createAuction = '/auction/create';
   static const String auctionDetail = '/auction/:id';
   static String auctionDetailPath(String id) => '/auction/$id';
+  static const String editAuction = '/auction/:id/edit';
+  static String editAuctionPath(String id) => '/auction/$id/edit';
 
   // profile (Hoàng)
   static const String editProfile = '/profile/edit';
