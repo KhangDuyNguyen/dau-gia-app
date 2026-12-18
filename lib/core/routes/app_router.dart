@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/auction/auction_routes.dart';
+import '../../features/auth/auth_gate.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/profile/profile_routes.dart';
 import '../../providers/auth_provider.dart';
@@ -14,16 +15,15 @@ class AppRouter {
 
   static GoRouter create(AuthProvider auth) {
     return GoRouter(
-      initialLocation: AppRoutes.login,
+      initialLocation: AppRoutes.splash,
       refreshListenable: auth,
-      redirect: (context, state) {
-        // TODO(khang): bật chuyển hướng khi xong đăng nhập, ví dụ:
-        //   final loc = state.matchedLocation;
-        //   final onAuthPage = authPaths.contains(loc);
-        //   if (!auth.isLoggedIn && !onAuthPage) return AppRoutes.login;
-        //   if (auth.isLoggedIn && onAuthPage) return AppRoutes.home;
-        return null;
-      },
+      // AuthGate: Splash -> Login / Xác minh email / Home (xem auth_gate.dart).
+      redirect: (context, state) => authGateRedirect(
+        initialized: auth.initialized,
+        loggedIn: auth.isLoggedIn,
+        needsEmailVerification: auth.needsEmailVerification,
+        location: state.matchedLocation,
+      ),
       routes: [
         GoRoute(
           path: AppRoutes.home,
