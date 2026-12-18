@@ -2,21 +2,35 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants/app_constants.dart';
 import '../services/auth_service.dart';
 
 /// Trạng thái đăng nhập cho UI và router. Phụ trách: Khang.
+///
+/// Ghi nhớ phiên: Firebase tự lưu phiên đăng nhập trên máy. shared_preferences
+/// lưu lựa chọn "Ghi nhớ đăng nhập" và email gần nhất. Nếu người dùng bỏ chọn
+/// ghi nhớ, lần mở app sau phiên cũ bị đăng xuất và phải đăng nhập lại.
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this._authService) {
-    _sub = _authService.authStateChanges().listen((user) {
-      _user = user;
-      _initialized = true;
-      notifyListeners();
-    });
+  AuthProvider(this._authService, this._prefs) {
+    _sub = _authService.authStateChanges().listen(_onAuthStateChanged);
   }
 
   final AuthService _authService;
+  final SharedPreferences _prefs;
   StreamSubscription<User?>? _sub;
+
+  Future<void> _onAuthStateChanged(User? user) async {
+    // Sự kiện đầu tiên = phiên khôi phục từ lần mở app trước.
+    if (!_initialized && user != null && !rememberMe) {
+      await _authService.signOut();
+      user = null;
+    }
+    _user = user;
+    _initialized = true;
+    notifyListeners();
+  }
 
   User? _user;
   bool _initialized = false;
@@ -38,6 +52,17 @@ class AuthProvider extends ChangeNotifier {
 
   String? get verificationId => _verificationId;
   String? get phoneNumber => _phoneNumber;
+
+  /// Ô "Ghi nhớ đăng nhập" (mặc định bật).
+  bool get rememberMe => _prefs.getBool(PrefKeys.rememberMe) ?? true;
+
+  Future<void> setRememberMe(bool value) async {
+    await _prefs.setBool(PrefKeys.rememberMe, value);
+    notifyListeners();
+  }
+
+  /// Email đăng nhập gần nhất, để điền sẵn ở màn hình Đăng nhập.
+  String? get lastEmail => _prefs.getString(PrefKeys.lastEmail);
 
   /// Đã đăng nhập bằng email nhưng chưa bấm link xác minh.
   /// (Tài khoản đăng nhập bằng SĐT không có email nên không bị chặn.)
@@ -76,21 +101,23 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> signIn(String email, String password) => _run(
-    () => _authService.signInWithEmail(email: email, password: password),
-  );
+  Future<bool> signIn(String email, String password) => _run(() async {
+    await _authService.signInWithEmail(email: email, password: password);
+    await _prefs.setString(PrefKeys.lastEmail, email.trim());
+  });
 
   Future<bool> register({
     required String displayName,
     required String email,
     required String password,
-  }) => _run(
-    () => _authService.registerWithEmail(
+  }) => _run(() async {
+    await _authService.registerWithEmail(
       email: email,
       password: password,
       displayName: displayName,
-    ),
-  );
+    );
+    await _prefs.setString(PrefKeys.lastEmail, email.trim());
+  });
 
   Future<bool> resendVerificationEmail() =>
       _run(_authService.sendEmailVerification);
@@ -102,6 +129,16 @@ class AuthProvider extends ChangeNotifier {
       verified = await _authService.reloadAndCheckEmailVerified();
     });
     return ok && verified;
+  }
+
+  /// Kiểm tra ngầm (hẹn giờ ở màn chờ xác minh): không bật loading, không xóa
+  /// lỗi đang hiện. Chỉ báo router khi email đã được xác minh.
+  Future<void> refreshEmailVerified() async {
+    try {
+      if (await _authService.reloadAndCheckEmailVerified()) notifyListeners();
+    } catch (_) {
+      // Lỗi mạng tạm thời: bỏ qua, lần hẹn giờ sau thử lại.
+    }
   }
 
   Future<bool> resetPassword(String email) =>
@@ -127,7 +164,12 @@ class AuthProvider extends ChangeNotifier {
         },
         onError: (message) {
           _errorMessage = message;
-          if (!completer.isCompleted) completer.complete(false);
+          if (!completer.isCompleted) {
+            completer.complete(false);
+          } else {
+            // Lỗi đến muộn (vd. Android tự xác minh thất bại sau khi đã gửi mã).
+            notifyListeners();
+          }
         },
         onAutoVerified: () {
           if (!completer.isCompleted) completer.complete(true);

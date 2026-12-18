@@ -23,8 +23,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   @override
   void initState() {
     super.initState();
-    // Tự kiểm tra mỗi 4 giây để người dùng bấm link xong là vào luôn.
-    _poll = Timer.periodic(const Duration(seconds: 4), (_) => _check(silent: true));
+    // Tự kiểm tra ngầm mỗi 4 giây để người dùng bấm link xong là vào luôn
+    // (không làm nút quay vòng, không xóa thông báo lỗi đang hiện).
+    _poll = Timer.periodic(
+      const Duration(seconds: 4),
+      (_) => context.read<AuthProvider>().refreshEmailVerified(),
+    );
   }
 
   @override
@@ -34,13 +38,16 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     super.dispose();
   }
 
-  Future<void> _check({bool silent = false}) async {
+  Future<void> _check() async {
     final auth = context.read<AuthProvider>();
     if (auth.isLoading) return;
     final verified = await auth.checkEmailVerified();
     if (!mounted) return;
-    if (!verified && !silent) {
-      showAppSnack(context, 'Email chưa được xác minh. Hãy bấm vào link trong email.');
+    if (!verified && auth.errorMessage == null) {
+      showAppSnack(
+        context,
+        'Email chưa được xác minh. Hãy bấm vào link trong email.',
+      );
     }
     // Nếu đã xác minh, router tự chuyển vào trang chủ.
   }
@@ -74,8 +81,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       title: 'Xác minh email',
       showAppBar: false,
       children: [
-        Icon(Icons.mark_email_unread_outlined,
-            size: 72, color: theme.colorScheme.primary),
+        Icon(
+          Icons.mark_email_unread_outlined,
+          size: 72,
+          color: theme.colorScheme.primary,
+        ),
         const SizedBox(height: 16),
         Text(
           'Xác minh email của bạn',
@@ -100,7 +110,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         OutlinedButton(
           onPressed: (auth.isLoading || _cooldown > 0) ? null : _resend,
           child: Text(
-            _cooldown > 0 ? 'Gửi lại email ($_cooldown s)' : 'Gửi lại email xác minh',
+            _cooldown > 0
+                ? 'Gửi lại email ($_cooldown s)'
+                : 'Gửi lại email xác minh',
           ),
         ),
         const SizedBox(height: 8),
