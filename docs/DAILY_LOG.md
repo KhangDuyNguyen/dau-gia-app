@@ -21,3 +21,4 @@ Mẫu:
 
 ### Ngày 3 — 18/12/2026 (làm bù phần Auth của ngày 2)
 - **Khang** — Đã làm: viết toàn bộ module Auth (đăng ký, xác minh email, đăng nhập + nhớ email, quên mật khẩu, OTP SĐT, AuthProvider, chuyển hướng router, dịch lỗi tiếng Việt, test validator). · Tiếp theo: tạo project Firebase, bật Email/Password + Phone, gửi file cấu hình + SHA-1 cho nhóm, chạy thử trên emulator. · Vướng: chưa chạy thử với Firebase thật.
+- **Khang** (chiều) — Đã làm: ô "Ghi nhớ đăng nhập" (shared_preferences) + AuthGate có màn chờ (Splash → Login / Xác minh email / Home); sửa màn chờ xác minh không nhấp nháy nút; gửi email xác minh trước khi ghi hồ sơ, bù hồ sơ `users/{uid}` khi đăng nhập; chế độ demo OTP với số test Firebase (`--dart-define=PHONE_TEST_MODE=true`); thêm mã lỗi tiếng Việt; 15 test mới. · Tiếp theo: tạo project Firebase, chạy thử toàn bộ luồng auth trên emulator, review PR của nhóm. · Vướng: chưa có Firebase thật nên chưa chạy trên máy.
