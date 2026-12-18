@@ -18,3 +18,6 @@ Mẫu:
 - **Đạt** —
 - **Dương** —
 - **Hoàng** —
+
+### Ngày 3 — 18/12/2026 (làm bù phần Auth của ngày 2)
+- **Khang** — Đã làm: viết toàn bộ module Auth (đăng ký, xác minh email, đăng nhập + nhớ email, quên mật khẩu, OTP SĐT, AuthProvider, chuyển hướng router, dịch lỗi tiếng Việt, test validator). · Tiếp theo: tạo project Firebase, bật Email/Password + Phone, gửi file cấu hình + SHA-1 cho nhóm, chạy thử trên emulator. · Vướng: chưa chạy thử với Firebase thật.
