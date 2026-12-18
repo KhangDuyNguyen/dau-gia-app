@@ -18,6 +18,9 @@ và `google-services.json` qua nhóm chat riêng, và gửi mã SHA-1 của máy
 3. Trong mục Phone, phần **Phone numbers for testing**, thêm số thử để demo không tốn SMS,
    ví dụ `+84 900 000 001` với mã `123456`. Số thử chạy được cả khi project ở gói miễn phí;
    SMS thật có thể bị giới hạn hoặc yêu cầu bật thanh toán. Nếu video demo dùng số thử thì ghi rõ trong báo cáo.
+   Chạy app bằng `flutter run --dart-define=PHONE_TEST_MODE=true` để bỏ qua bước kiểm tra
+   app (Play Integrity / reCAPTCHA) khi dùng số thử trên máy ảo. Ở chế độ này số thật không nhận SMS.
+   Ô nhập SĐT nhận cả số VN (`0900000001`) lẫn số quốc tế dạng `+1 650-555-3434`.
 4. Tab **Templates** → biểu tượng ngôn ngữ → chọn **Vietnamese** để email xác minh/đặt lại mật khẩu bằng tiếng Việt.
 
 ## 3. Tạo Firestore

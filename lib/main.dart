@@ -38,7 +38,7 @@ Future<void> main() async {
   final UserService userService = FirestoreUserService();
   final AuctionService auctionService = FirestoreAuctionService();
   final BidService bidService = FirestoreBidService();
-  final authProvider = AuthProvider(authService);
+  final authProvider = AuthProvider(authService, prefs);
 
   runApp(
     MultiProvider(
