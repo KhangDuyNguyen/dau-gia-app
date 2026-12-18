@@ -40,6 +40,25 @@ class AuctionStatus {
 
   static const String active = 'active';
   static const String ended = 'ended';
+
+  /// Chủ phiên hủy khi chưa có lượt đặt giá nào.
+  static const String cancelled = 'cancelled';
+
+  static const List<String> values = [active, ended, cancelled];
+
+  /// Nhãn tiếng Việt để hiển thị.
+  static String label(String status) {
+    switch (status) {
+      case active:
+        return 'Đang diễn ra';
+      case ended:
+        return 'Đã kết thúc';
+      case cancelled:
+        return 'Đã hủy';
+      default:
+        return status;
+    }
+  }
 }
 
 /// Khóa shared_preferences.

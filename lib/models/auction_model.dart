@@ -5,6 +5,14 @@ import 'firestore_converters.dart';
 ///
 /// `currentPrice`, `highestBidderId`, `highestBidderName`, `bidCount` chỉ được
 /// thay đổi trong transaction đặt giá (xem BidService và firestore.rules).
+///
+/// Tên trường Firestore: giá khởi điểm = `startingPrice`, bước giá =
+/// `bidIncrement` (đã khớp với firestore.rules nên giữ nguyên; có getter
+/// [startPrice], [minStep] cho dễ đọc).
+///
+/// `status`: `active` (đang diễn ra), `ended` (đã đóng), `cancelled` (chủ phiên
+/// hủy khi chưa có ai đặt giá). Phiên `active` nhưng đã quá `endTime` vẫn được
+/// coi là đã kết thúc — xem [effectiveStatusAt].
 class AuctionModel {
   const AuctionModel({
     required this.id,
@@ -48,13 +56,87 @@ class AuctionModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  /// Phiên đã kết thúc (đã đóng, hoặc đã quá giờ nhưng chưa ai đóng).
+  /// Giá khởi điểm (tên khác của [startingPrice]).
+  int get startPrice => startingPrice;
+
+  /// Bước giá tối thiểu (tên khác của [bidIncrement]).
+  int get minStep => bidIncrement;
+
+  bool get isCancelled => status == AuctionStatus.cancelled;
+
+  /// Đã có người đặt giá chưa.
+  bool get hasBids => bidCount > 0 || highestBidderId != null;
+
+  /// Phiên không còn nhận giá: đã đóng, đã hủy, hoặc đã quá giờ.
   bool isEndedAt(DateTime now) =>
-      status == AuctionStatus.ended || !now.isBefore(endTime);
+      status != AuctionStatus.active || !now.isBefore(endTime);
+
+  /// Trạng thái thực tế để hiển thị/lọc: phiên `active` đã quá giờ (chưa ai
+  /// đóng) được tính là `ended`.
+  String effectiveStatusAt(DateTime now) {
+    if (status == AuctionStatus.active && !now.isBefore(endTime)) {
+      return AuctionStatus.ended;
+    }
+    return status;
+  }
+
+  /// Thời gian còn lại (Duration.zero nếu đã hết giờ).
+  Duration timeLeftAt(DateTime now) {
+    final d = endTime.difference(now);
+    return d.isNegative ? Duration.zero : d;
+  }
+
+  /// Chủ phiên chỉ được sửa/hủy khi phiên còn mở và chưa có ai đặt giá
+  /// (khớp firestore.rules).
+  bool canOwnerModify(String? uid, DateTime now) =>
+      uid != null && uid == sellerId && !hasBids && !isEndedAt(now);
 
   /// Giá thấp nhất được phép đặt tiếp theo (luôn lớn hơn giá hiện tại,
   /// khớp với firestore.rules).
   int get minNextBid => currentPrice + bidIncrement;
+
+  AuctionModel copyWith({
+    String? id,
+    String? title,
+    String? description,
+    String? category,
+    String? imageUrl,
+    String? imageBase64,
+    bool clearImageUrl = false,
+    bool clearImageBase64 = false,
+    int? startingPrice,
+    int? currentPrice,
+    int? bidIncrement,
+    String? sellerId,
+    String? sellerName,
+    DateTime? startTime,
+    DateTime? endTime,
+    String? status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return AuctionModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      category: category ?? this.category,
+      imageUrl: clearImageUrl ? null : (imageUrl ?? this.imageUrl),
+      imageBase64: clearImageBase64 ? null : (imageBase64 ?? this.imageBase64),
+      startingPrice: startingPrice ?? this.startingPrice,
+      currentPrice: currentPrice ?? this.currentPrice,
+      bidIncrement: bidIncrement ?? this.bidIncrement,
+      sellerId: sellerId ?? this.sellerId,
+      sellerName: sellerName ?? this.sellerName,
+      highestBidderId: highestBidderId,
+      highestBidderName: highestBidderName,
+      bidCount: bidCount,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 
   factory AuctionModel.fromMap(Map<String, dynamic> map, String id) {
     return AuctionModel(

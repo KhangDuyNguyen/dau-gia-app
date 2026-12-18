@@ -155,10 +155,10 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện |
-| 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện |
-| 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện |
-| 10 | auction | Xem chi tiết sản phẩm | Chưa hoàn thiện |
+| 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 10 | auction | Xem chi tiết sản phẩm | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 11 | bidding | Đặt giá (Firestore transaction) | Chưa hoàn thiện |
 | 12 | bidding | Cập nhật giá thời gian thực trên nhiều máy | Chưa hoàn thiện |
 | 13 | bidding | Đồng hồ đếm ngược | Chưa hoàn thiện |

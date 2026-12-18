@@ -17,6 +17,11 @@ final List<RouteBase> auctionRoutes = [
     builder: (context, state) => const CreateAuctionScreen(),
   ),
   GoRoute(
+    path: AppRoutes.editAuction,
+    builder: (context, state) =>
+        CreateAuctionScreen(auctionId: state.pathParameters['id']!),
+  ),
+  GoRoute(
     path: AppRoutes.auctionDetail,
     builder: (context, state) =>
         AuctionDetailScreen(auctionId: state.pathParameters['id']!),
