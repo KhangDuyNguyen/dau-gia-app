@@ -91,6 +91,13 @@ flutter emulators --launch <ten_may_ao>
 flutter run
 ```
 
+Demo đăng nhập OTP bằng **số điện thoại test** của Firebase (không gửi SMS thật, chạy
+được trên máy ảo; số test khai báo theo [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) mục 2):
+
+```powershell
+flutter run --dart-define=PHONE_TEST_MODE=true
+```
+
 ## Quy ước Git
 
 - Nhánh `main`: bản ổn định để demo/nộp. Nhánh `develop`: tích hợp hằng ngày.
@@ -143,11 +150,11 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | STT | Module | Chức năng | Trạng thái |
 |---|---|---|---|
 | 1 | Khung dự án | Cấu trúc thư mục, theme, route, model, interface service, rules mẫu | Hoàn thành |
-| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện |
-| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện |
-| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện |
-| 5 | auth | Đăng nhập email / đăng xuất | Chưa hoàn thiện |
-| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện |
+| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện |
 | 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện |
 | 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện |
