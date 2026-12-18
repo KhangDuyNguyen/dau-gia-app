@@ -45,12 +45,25 @@ service cloud.firestore {
         && request.resource.data.highestBidderId == null
         && request.resource.data.endTime > request.time;
 
-      // (1) Chỉ CHỦ PHIÊN sửa thông tin mô tả, và chỉ khi chưa có ai đặt giá.
+      // (1) Chỉ CHỦ PHIÊN sửa/hủy, và chỉ khi phiên còn mở và chưa có ai đặt giá.
+      //     Được sửa giá khởi điểm (giá hiện tại phải bằng đúng giá đó), bước giá,
+      //     giờ kết thúc (phải ở tương lai); status chỉ được đổi sang 'cancelled'.
       function isOwnerEdit() {
         return isUser(resource.data.sellerId)
           && resource.data.bidCount == 0
+          && resource.data.status == 'active'
+          && request.time < resource.data.endTime
           && onlyChanges(['title', 'titleLower', 'description', 'category',
-                          'imageUrl', 'imageBase64', 'updatedAt']);
+                          'imageUrl', 'imageBase64', 'startingPrice',
+                          'currentPrice', 'bidIncrement', 'endTime',
+                          'status', 'updatedAt'])
+          && request.resource.data.status in ['active', 'cancelled']
+          && request.resource.data.startingPrice is int
+          && request.resource.data.startingPrice > 0
+          && request.resource.data.currentPrice == request.resource.data.startingPrice
+          && request.resource.data.bidIncrement is int
+          && request.resource.data.bidIncrement > 0
+          && request.resource.data.endTime > request.time;
       }
 
       // (2) Người đặt giá cập nhật giá hiện tại — chạy trong CÙNG transaction
