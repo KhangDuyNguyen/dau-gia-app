@@ -46,7 +46,28 @@ String authErrorMessage(String code) {
     case 'missing-client-identifier':
       return 'Không xác minh được ứng dụng. Kiểm tra SHA-1 trong Firebase.';
     case 'requires-recent-login':
-      return 'Vui lòng đăng nhập lại để thực hiện thao tác này.';
+    case 'user-token-expired':
+      return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+    case 'missing-email':
+      return 'Vui lòng nhập email.';
+    case 'missing-password':
+      return 'Vui lòng nhập mật khẩu.';
+    case 'missing-phone-number':
+      return 'Vui lòng nhập số điện thoại.';
+    case 'channel-error':
+      // FlutterFire trả mã này khi email/mật khẩu bị để trống.
+      return 'Vui lòng nhập đầy đủ thông tin.';
+    case 'credential-already-in-use':
+    case 'account-exists-with-different-credential':
+      return 'Thông tin đăng nhập này đã gắn với một tài khoản khác.';
+    case 'expired-action-code':
+    case 'invalid-action-code':
+      return 'Link đã hết hạn hoặc đã được dùng. Hãy yêu cầu gửi lại.';
+    case 'invalid-recaptcha-token':
+    case 'missing-recaptcha-token':
+      return 'Xác minh chống robot thất bại. Vui lòng thử lại.';
+    case 'internal-error':
+      return 'Máy chủ xác thực đang gặp sự cố. Vui lòng thử lại sau.';
     default:
       return 'Có lỗi xảy ra ($code). Vui lòng thử lại.';
   }

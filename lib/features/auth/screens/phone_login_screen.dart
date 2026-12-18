@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/validators.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../services/auth_service.dart';
 import '../widgets/auth_widgets.dart';
 
 class PhoneLoginScreen extends StatefulWidget {
@@ -54,6 +55,15 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
           'Nhập số điện thoại, chúng tôi sẽ gửi mã OTP gồm 6 chữ số qua SMS.',
           textAlign: TextAlign.center,
         ),
+        if (kPhoneTestMode) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Chế độ demo: chỉ dùng số điện thoại test đã khai báo trong '
+            'Firebase, nhập mã test tương ứng (không gửi SMS thật).',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
+          ),
+        ],
         const SizedBox(height: 16),
         Form(
           key: _formKey,

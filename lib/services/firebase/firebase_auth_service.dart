@@ -17,6 +17,7 @@ class FirebaseAuthService implements AuthService {
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
+  bool _testModeApplied = false;
 
   @override
   User? get currentUser => _auth.currentUser;
@@ -37,16 +38,21 @@ class FirebaseAuthService implements AuthService {
       );
       final user = cred.user!;
       await user.updateDisplayName(displayName.trim());
+      // Gửi email xác minh TRƯỚC khi ghi hồ sơ: nếu Firestore lỗi thì người
+      // dùng vẫn nhận được link và hồ sơ sẽ được tạo lại ở lần đăng nhập sau.
+      await user.sendEmailVerification();
       await _createProfileIfMissing(
         user,
         displayName: displayName.trim(),
         email: email.trim(),
       );
-      await user.sendEmailVerification();
     } on FirebaseAuthException catch (e) {
       throw translateAuthError(e);
     } on FirebaseException catch (e) {
-      throw AuthFailure('Không lưu được hồ sơ người dùng (${e.code}).');
+      throw AuthFailure(
+        'Đã tạo tài khoản và gửi email xác minh, nhưng chưa lưu được hồ sơ '
+        '(${e.code}). Hồ sơ sẽ được tạo lại khi bạn đăng nhập.',
+      );
     }
   }
 
@@ -55,13 +61,25 @@ class FirebaseAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
+    final UserCredential cred;
     try {
-      await _auth.signInWithEmailAndPassword(
+      cred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
     } on FirebaseAuthException catch (e) {
       throw translateAuthError(e);
+    }
+    // Bù hồ sơ nếu lúc đăng ký chưa ghi được (không chặn việc đăng nhập).
+    final user = cred.user!;
+    try {
+      await _createProfileIfMissing(
+        user,
+        displayName: user.displayName ?? email.trim().split('@').first,
+        email: user.email,
+      );
+    } on FirebaseException {
+      // Bỏ qua: lần đăng nhập sau sẽ thử lại.
     }
   }
 
@@ -106,6 +124,10 @@ class FirebaseAuthService implements AuthService {
     int? resendToken,
   }) async {
     try {
+      if (kPhoneTestMode && !_testModeApplied) {
+        await _auth.setSettings(appVerificationDisabledForTesting: true);
+        _testModeApplied = true;
+      }
       await _auth.verifyPhoneNumber(
         phoneNumber: phoneNumber,
         forceResendingToken: resendToken,
@@ -122,6 +144,8 @@ class FirebaseAuthService implements AuthService {
             onAutoVerified?.call();
           } on FirebaseAuthException catch (e) {
             onError(authErrorMessage(e.code));
+          } on FirebaseException catch (e) {
+            onError('Không lưu được hồ sơ người dùng (${e.code}).');
           }
         },
         verificationFailed: (FirebaseAuthException e) {
@@ -175,15 +199,19 @@ class FirebaseAuthService implements AuthService {
     final ref = _db.collection(FirestoreCollections.users).doc(user.uid);
     final snap = await ref.get();
     if (snap.exists) return;
-    final now = DateTime.now();
     final profile = UserModel(
       uid: user.uid,
       displayName: displayName,
       email: email,
       phoneNumber: phoneNumber,
-      createdAt: now,
-      updatedAt: now,
     );
-    await ref.set(profile.toMap());
+    // Lưu thêm `uid` trong document cho dễ đọc/truy vấn (UserModel.fromMap
+    // vẫn lấy uid từ id document). Thời gian lấy theo giờ server.
+    await ref.set({
+      ...profile.toMap(),
+      'uid': user.uid,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
   }
 }

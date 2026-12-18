@@ -35,8 +35,17 @@ void main() {
       expect(Validators.normalizePhone('+84 912 345 678'), '+84912345678');
       expect(Validators.normalizePhone('091-234-5678'), '+84912345678');
     });
+    test('giữ nguyên số quốc tế (số test của Firebase, vd. +1 650...)', () {
+      expect(Validators.normalizePhone('+1 650-555-3434'), '+16505553434');
+      expect(Validators.normalizePhone('+84 900 000 001'), '+84900000001');
+      expect(Validators.normalizePhone('+1 23'), isNull); // quá ngắn
+      expect(Validators.normalizePhone('+0123456789'), isNull);
+    });
     test('từ chối số sai', () {
-      expect(Validators.normalizePhone('0123456789'), isNull); // đầu số 1 không hợp lệ
+      expect(
+        Validators.normalizePhone('0123456789'),
+        isNull,
+      ); // đầu số 1 không hợp lệ
       expect(Validators.normalizePhone('091234567'), isNull); // thiếu số
       expect(Validators.normalizePhone('abc'), isNull);
       expect(Validators.normalizePhone(''), isNull);
@@ -55,8 +64,16 @@ void main() {
   group('authErrorMessage', () {
     test('mã lỗi phổ biến có tiếng Việt', () {
       expect(authErrorMessage('invalid-credential'), contains('không đúng'));
-      expect(authErrorMessage('email-already-in-use'), contains('đã được đăng ký'));
+      expect(
+        authErrorMessage('email-already-in-use'),
+        contains('đã được đăng ký'),
+      );
       expect(authErrorMessage('invalid-verification-code'), contains('OTP'));
+    });
+    test('ô trống / phiên hết hạn cũng có tiếng Việt', () {
+      expect(authErrorMessage('channel-error'), contains('đầy đủ'));
+      expect(authErrorMessage('user-token-expired'), contains('đăng nhập lại'));
+      expect(authErrorMessage('expired-action-code'), contains('hết hạn'));
     });
     test('mã lạ vẫn có thông báo', () {
       expect(authErrorMessage('abc-xyz'), contains('abc-xyz'));
