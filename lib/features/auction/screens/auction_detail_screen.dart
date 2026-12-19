@@ -338,9 +338,9 @@ class AuctionBiddingSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CountdownTimer(endTime: auction.endTime),
-        BidPanel(auctionId: auction.id),
-        BidHistoryList(auctionId: auction.id),
+        CountdownTimer(auction: auction),  // ← Fixed: pass auction object
+        BidPanel(auction: auction),        // ← Fixed: pass auction object
+        BidHistoryList(auctionId: auction.id),  // ← Correct (needs auctionId)
       ],
     );
   }
