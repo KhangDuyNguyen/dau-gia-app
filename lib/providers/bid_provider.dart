@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
-import '../models/auction_model.dart';
 import '../models/bid_model.dart';
 import '../services/bid_service.dart';
 

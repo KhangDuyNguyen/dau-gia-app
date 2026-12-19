@@ -4,7 +4,6 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/auction_model.dart';
 import '../../models/bid_model.dart';
-import '../../models/firestore_converters.dart';
 import '../bid_service.dart';
 
 /// Cài đặt BidService bằng Cloud Firestore. Phụ trách: Dương.
@@ -78,6 +77,9 @@ class FirestoreBidService implements BidService {
           'updatedAt': FieldValue.serverTimestamp(),
         });
       });
+    } on BidException {
+      // Rethrow BidException as-is
+      rethrow;
     } on FirebaseException catch (e) {
       // Handle transaction conflicts
       if (e.code == 'aborted' || e.code == 'failed-precondition') {
