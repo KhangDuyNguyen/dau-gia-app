@@ -12,6 +12,7 @@ import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'providers/auction_provider.dart';
 import 'providers/auth_provider.dart';
+import 'features/profile/services/account_service.dart';
 import 'providers/bid_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auction_service.dart';
@@ -48,6 +49,7 @@ Future<void> main() async {
         Provider<AuctionService>.value(value: auctionService),
         Provider<BidService>.value(value: bidService),
         Provider<LocalDbService>.value(value: localDb),
+        Provider<AccountService>(create: (_) => FirebaseAccountService()),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
         ChangeNotifierProvider(create: (_) => AuctionProvider(auctionService)),

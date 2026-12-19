@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../core/routes/app_routes.dart';
+import 'screens/change_password_screen.dart';
 import 'screens/edit_profile_screen.dart';
 import 'screens/my_auctions_screen.dart';
 import 'screens/settings_screen.dart';
@@ -10,6 +11,10 @@ final List<RouteBase> profileRoutes = [
   GoRoute(
     path: AppRoutes.editProfile,
     builder: (context, state) => const EditProfileScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.changePassword,
+    builder: (context, state) => const ChangePasswordScreen(),
   ),
   GoRoute(
     path: AppRoutes.myAuctions,
