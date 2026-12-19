@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/formatters.dart';
@@ -119,7 +119,7 @@ class _BidHistoryListState extends State<BidHistoryList> {
               child: ListView.separated(
                 controller: _scrollController,
                 itemCount: bids.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (context, index) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final bid = bids[index];
                   final isHighest = index == 0;
