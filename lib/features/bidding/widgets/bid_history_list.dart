@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../core/utils/formatters.dart';
 import '../../../models/bid_model.dart';
@@ -27,11 +26,17 @@ class _BidHistoryListState extends State<BidHistoryList> {
     super.dispose();
   }
 
+  String _formatRelativeTime(DateTime time) {
+    final diff = DateTime.now().difference(time);
+    
+    if (diff.inMinutes < 1) return 'Vừa xong';
+    if (diff.inHours < 1) return '${diff.inMinutes} phút trước';
+    if (diff.inDays < 1) return '${diff.inHours} giờ trước';
+    return '${diff.inDays} ngày trước';
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Configure Vietnamese for timeago
-    timeago.setLocaleMessages('vi', timeago.ViMessages());
-    
     final provider = context.watch<BidProvider>();
     final currentUserId = context.watch<AuthProvider>().user?.uid;
 
@@ -106,8 +111,8 @@ class _BidHistoryListState extends State<BidHistoryList> {
               child: Text(
                 'Lịch sử đặt giá (${bids.length} lượt)',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
             ),
             Expanded(
@@ -124,6 +129,7 @@ class _BidHistoryListState extends State<BidHistoryList> {
                     bid: bid,
                     isHighest: isHighest,
                     isOwnBid: isOwnBid,
+                    formatTime: _formatRelativeTime,
                   );
                 },
               ),
@@ -140,11 +146,13 @@ class _BidCard extends StatelessWidget {
     required this.bid,
     required this.isHighest,
     required this.isOwnBid,
+    required this.formatTime,
   });
 
   final BidModel bid;
   final bool isHighest;
   final bool isOwnBid;
+  final String Function(DateTime) formatTime;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +180,8 @@ class _BidCard extends StatelessWidget {
             ),
             if (isHighest)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.orange,
                   borderRadius: BorderRadius.circular(12),
@@ -189,7 +198,7 @@ class _BidCard extends StatelessWidget {
           ],
         ),
         subtitle: Text(
-          _formatRelativeTime(bid.createdAt),
+          formatTime(bid.createdAt),
           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         trailing: Text(
@@ -202,9 +211,5 @@ class _BidCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _formatRelativeTime(DateTime time) {
-    return timeago.format(time, locale: 'vi');
   }
 }
