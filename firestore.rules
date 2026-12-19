@@ -1,0 +1,118 @@
+rules_version = '2';
+
+// Luật bảo mật Firestore cho app đấu giá.
+// Cách áp dụng: Firebase Console > Firestore Database > Rules > dán toàn bộ file này > Publish.
+//
+// Cấu trúc dữ liệu:
+//   users/{uid}
+//   auctions/{auctionId}
+//   auctions/{auctionId}/bids/{bidId}
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Chỉ những trường trong `keys` bị thay đổi.
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---------- Người dùng ----------
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, update: if isUser(userId);
+      allow delete: if false;
+    }
+
+    // ---------- Phiên đấu giá ----------
+    match /auctions/{auctionId} {
+      allow read: if signedIn();
+
+      // Tạo phiên: người tạo phải là chủ phiên, giá hiện tại = giá khởi điểm.
+      allow create: if signedIn()
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.startingPrice is int
+        && request.resource.data.startingPrice > 0
+        && request.resource.data.currentPrice == request.resource.data.startingPrice
+        && request.resource.data.bidCount == 0
+        && request.resource.data.highestBidderId == null
+        && request.resource.data.endTime > request.time;
+
+      // (1) Chỉ CHỦ PHIÊN sửa/hủy, và chỉ khi phiên còn mở và chưa có ai đặt giá.
+      //     Được sửa giá khởi điểm (giá hiện tại phải bằng đúng giá đó), bước giá,
+      //     giờ kết thúc (phải ở tương lai); status chỉ được đổi sang 'cancelled'.
+      function isOwnerEdit() {
+        return isUser(resource.data.sellerId)
+          && resource.data.bidCount == 0
+          && resource.data.status == 'active'
+          && request.time < resource.data.endTime
+          && onlyChanges(['title', 'titleLower', 'description', 'category',
+                          'imageUrl', 'imageBase64', 'startingPrice',
+                          'currentPrice', 'bidIncrement', 'endTime',
+                          'status', 'updatedAt'])
+          && request.resource.data.status in ['active', 'cancelled']
+          && request.resource.data.startingPrice is int
+          && request.resource.data.startingPrice > 0
+          && request.resource.data.currentPrice == request.resource.data.startingPrice
+          && request.resource.data.bidIncrement is int
+          && request.resource.data.bidIncrement > 0
+          && request.resource.data.endTime > request.time;
+      }
+
+      // (2) Người đặt giá cập nhật giá hiện tại — chạy trong CÙNG transaction
+      //     với việc tạo document bid (xem rule bids bên dưới).
+      function isBidUpdate() {
+        return signedIn()
+          && resource.data.status == 'active'
+          && request.time < resource.data.endTime
+          && request.auth.uid != resource.data.sellerId
+          && onlyChanges(['currentPrice', 'highestBidderId', 'highestBidderName',
+                          'bidCount', 'updatedAt'])
+          && request.resource.data.currentPrice > resource.data.currentPrice
+          && request.resource.data.highestBidderId == request.auth.uid
+          && request.resource.data.bidCount == resource.data.bidCount + 1;
+      }
+
+      // (3) Không có Cloud Functions: bất kỳ ai đã đăng nhập cũng được đóng phiên,
+      //     nhưng chỉ khi đã hết giờ và chỉ đổi status -> 'ended'.
+      function isCloseExpired() {
+        return signedIn()
+          && resource.data.status == 'active'
+          && request.time >= resource.data.endTime
+          && onlyChanges(['status', 'updatedAt'])
+          && request.resource.data.status == 'ended';
+      }
+
+      allow update: if isOwnerEdit() || isBidUpdate() || isCloseExpired();
+
+      // Chủ phiên chỉ xóa được khi chưa có lượt đặt giá.
+      allow delete: if isUser(resource.data.sellerId) && resource.data.bidCount == 0;
+
+      // ---------- Lượt đặt giá ----------
+      match /bids/{bidId} {
+        allow read: if signedIn();
+
+        // Bid chỉ được tạo khi giá LỚN HƠN giá hiện tại (trước transaction),
+        // và auction phải được cập nhật đúng giá này trong cùng transaction.
+        allow create: if signedIn()
+          && request.resource.data.bidderId == request.auth.uid
+          && request.resource.data.auctionId == auctionId
+          && request.resource.data.amount is int
+          && request.resource.data.amount >
+               get(/databases/$(database)/documents/auctions/$(auctionId)).data.currentPrice
+          && getAfter(/databases/$(database)/documents/auctions/$(auctionId)).data.currentPrice
+               == request.resource.data.amount;
+
+        // Lịch sử giá không được sửa/xóa.
+        allow update, delete: if false;
+      }
+    }
+  }
+}
