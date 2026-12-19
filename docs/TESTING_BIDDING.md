@@ -15,24 +15,30 @@
 # Cài flutterfire CLI
 dart pub global activate flutterfire_cli
 
-# Generate firebase_options.dart
+# Generate firebase_options.dart (support cả Android và iOS)
 flutterfire configure
 ```
 
-### 2. Cần file `google-services.json` (cho Android)
+### 2. Cần file platform-specific Firebase config
 
-**File này KHÔNG có trên Git**. Nhận từ Khang và copy vào:
-- `android/app/google-services.json`
+**Android:**
+- File: `android/app/google-services.json`
+- Nhận từ Khang và copy vào đúng path
 
-### 3. Thêm SHA-1 fingerprint (để test trên máy thật)
+**iOS:**
+- File: `ios/Runner/GoogleService-Info.plist`
+- Nhận từ Khang và copy vào đúng path
 
-**Lấy SHA-1 của máy:**
+### 3. Setup platform-specific (nếu test trên máy thật)
+
+**Android - Thêm SHA-1 fingerprint:**
 ```bash
 cd android
 ./gradlew signingReport
 ```
-
 Gửi SHA-1 cho Khang để add vào Firebase Console.
+
+**iOS - Không cần thêm gì** (đã có bundle identifier trong project)
 
 ## Kiểm tra code đã compile
 
@@ -44,7 +50,40 @@ flutter analyze
 flutter test
 ```
 
-## Test trên Emulator/Máy thật
+## Test trên iOS Simulator
+
+### 1. Mở Simulator
+```bash
+# List các simulator có sẵn
+xcrun simctl list devices
+
+# Hoặc mở iOS Simulator trực tiếp
+open -a Simulator
+```
+
+### 2. Chạy app
+```bash
+# Chạy trên simulator đang mở
+flutter run
+
+# Hoặc chọn simulator cụ thể
+flutter run -d "iPhone 15 Pro"
+```
+
+## Test trên iOS Device (iPhone thật)
+
+### 1. Kết nối iPhone qua USB
+
+### 2. Trust development certificate
+- Mở iPhone: **Settings → General → VPN & Device Management**
+- Trust certificate từ Apple ID của bạn
+
+### 3. Chạy app
+```bash
+flutter run
+```
+
+## Test trên Android Emulator/Device
 
 ### 1. Start emulator
 ```bash
@@ -98,32 +137,34 @@ flutter run
    - Nút đặt giá bị disable
    - Hiện message "Phiên đấu giá đã kết thúc"
 
-### Test 3: Real-time updates (2 máy)
+### Test 3: Real-time updates (2 thiết bị)
 
-**Setup:** Cần 2 máy/emulator cùng lúc
+**Setup:** Cần 2 thiết bị cùng lúc (có thể là: iPhone + Android, 2 Simulators, Simulator + Device)
 
 **Bước:**
-1. **Máy A**: Đăng nhập user A, vào phiên X
-2. **Máy B**: Đăng nhập user B, vào phiên X
-3. **Máy A**: Đặt giá 100.000 VND
-4. **Kiểm tra Máy B:**
+1. **Thiết bị A**: Đăng nhập user A, vào phiên X
+2. **Thiết bị B**: Đăng nhập user B, vào phiên X
+3. **Thiết bị A**: Đặt giá 100.000 VND
+4. **Kiểm tra Thiết bị B:**
    - ✅ Giá hiện tại tự động cập nhật thành 100.000 VND
    - ✅ Lịch sử đặt giá hiện bid của user A
    - ✅ User A được highlight là highest bidder
    - ✅ Giá tối thiểu cập nhật
    - ✅ **KHÔNG có SnackBar** (theo spec đã chọn)
-5. **Máy B**: Đặt giá 150.000 VND
-6. **Kiểm tra Máy A:**
+5. **Thiết bị B**: Đặt giá 150.000 VND
+6. **Kiểm tra Thiết bị A:**
    - ✅ Giá tự động cập nhật thành 150.000 VND
    - ✅ Lịch sử cập nhật
    - ✅ User B là highest bidder
 
+**Test cross-platform:** Thử 1 iOS + 1 Android để kiểm tra real-time hoạt động cross-platform
+
 ### Test 4: Transaction conflict (đặt giá cùng lúc)
 
-**Setup:** 2 máy/emulator
+**Setup:** 2 thiết bị
 
 **Bước:**
-1. Cả 2 máy vào cùng một phiên
+1. Cả 2 thiết bị vào cùng một phiên
 2. **Đồng thời**: Cả 2 nhấn "Đặt giá" cùng lúc (trong vòng 1 giây)
 3. **Mong đợi:**
    - Một người thành công
@@ -169,19 +210,35 @@ flutter run
 
 ## Checklist hoàn thành
 
+**Compilation:**
 - [ ] Code compile không lỗi (`flutter analyze`)
+
+**Functionality:**
 - [ ] Đặt giá thành công với quick bid
 - [ ] Đặt giá thành công với manual input
 - [ ] Validation errors hiển thị đúng
 - [ ] Chủ phiên không thể đặt giá
-- [ ] Real-time updates hoạt động (test 2 máy)
+
+**Real-time:**
+- [ ] Real-time updates hoạt động (test 2 thiết bị)
 - [ ] Transaction conflict được handle đúng
+- [ ] Cross-platform real-time (iOS ↔ Android)
+
+**Timer & Auto-close:**
 - [ ] Countdown timer đếm ngược đúng
 - [ ] Auto-close phiên khi hết giờ
+
+**UI:**
 - [ ] Bid history hiển thị đúng (highlight, sort, format)
 - [ ] Auto-scroll khi có bid mới
 - [ ] Error messages hiển thị đúng (tiếng Việt)
 - [ ] Loading state hiển thị khi đang đặt giá
+
+**Platform-specific:**
+- [ ] Test trên iOS Simulator
+- [ ] Test trên iOS Device (iPhone thật)
+- [ ] Test trên Android Emulator
+- [ ] Test trên Android Device
 
 ## Ghi chú kết quả test
 
@@ -189,12 +246,13 @@ Ghi kết quả vào đây sau khi test:
 
 ```
 Ngày test: __/__/2026
-Người test: Dương
+Người test: Dưỡng
+Platform: iOS / Android
 
 ✅ PASS / ❌ FAIL:
 - [ ] Test 1: Đặt giá thành công
 - [ ] Test 2: Validation errors
-- [ ] Test 3: Real-time updates (2 máy)
+- [ ] Test 3: Real-time updates (2 thiết bị)
 - [ ] Test 4: Transaction conflict
 - [ ] Test 5: Countdown timer
 - [ ] Test 6: Bid history
@@ -209,28 +267,77 @@ Screenshot/Video:
 
 ## Troubleshooting
 
-### Lỗi: "Bad state: No element"
+### iOS-specific issues
+
+**Lỗi: "No valid code signing certificates were found"**
+- **Nguyên nhân:** Chưa có Apple Developer certificate
+- **Fix (cho development):** Xcode sẽ tự tạo certificate khi lần đầu build
+  ```bash
+  open ios/Runner.xcworkspace
+  # Trong Xcode: Signing & Capabilities → chọn Team
+  ```
+
+**Lỗi: "Could not find GoogleService-Info.plist"**
+- **Nguyên nhân:** Thiếu file Firebase config cho iOS
+- **Fix:** Copy file từ Khang vào `ios/Runner/GoogleService-Info.plist`
+
+**Lỗi: "Failed to launch com.hutech.dau_gia_app"**
+- **Nguyên nhân:** Chưa trust developer certificate trên iPhone
+- **Fix:** Settings → General → VPN & Device Management → Trust
+
+### Android-specific issues
+
+**Lỗi: "Bad state: No element"**
 - **Nguyên nhân:** Chưa có document auction trong Firestore
 - **Fix:** Chạy `tools/seed_auctions.dart` để tạo dữ liệu mẫu
 
-### Lỗi: "FirebaseOptions cannot be null"
+**Lỗi: "FirebaseOptions cannot be null"**
 - **Nguyên nhân:** Chưa có file `firebase_options.dart`
 - **Fix:** Xin file từ Khang hoặc copy từ `.example.dart`
 
-### Lỗi: "Failed to get document because the client is offline"
+**Lỗi: "Failed to get document because the client is offline"**
 - **Nguyên nhân:** Mất kết nối hoặc Firestore rules chặn
 - **Fix:** Kiểm tra wifi và rules trong Firebase Console
 
-### Countdown không chạy
+### Common issues
+
+**Countdown không chạy**
 - **Nguyên nhân:** Timer không được khởi tạo
 - **Fix:** Kiểm tra `CountdownTimer` có được add vào widget tree không
 
-### Real-time không cập nhật
+**Real-time không cập nhật**
 - **Nguyên nhân:** Stream không được listen
 - **Fix:** Kiểm tra `StreamBuilder` trong UI
+
+**Performance issues trên iOS**
+- **Nguyên nhân:** Debug mode chậm hơn release
+- **Fix:** Build release mode: `flutter run --release`
+
+## Các lệnh hữu ích
+
+```bash
+# Kiểm tra Firebase setup
+./check_firebase.sh
+
+# List iOS simulators
+xcrun simctl list devices
+
+# List Android emulators
+flutter emulators
+
+# Chạy trên device cụ thể
+flutter devices
+flutter run -d <device-id>
+
+# Build release (nhanh hơn debug)
+flutter run --release
+
+# Clean build (nếu có vấn đề)
+flutter clean && flutter pub get
+```
 
 ## Liên hệ
 
 Nếu gặp vấn đề khi test module BIDDING, liên hệ:
-- **Dương** (phụ trách module BIDDING)
+- **Dưỡng** (phụ trách module BIDDING)
 - **Khang** (trưởng nhóm - Firebase setup)
