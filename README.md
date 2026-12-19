@@ -164,11 +164,12 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | 13 | bidding | Đồng hồ đếm ngược | Chưa hoàn thiện |
 | 14 | bidding | Lịch sử đặt giá | Chưa hoàn thiện |
 | 15 | bidding | Kết thúc phiên khi hết giờ, xác định người thắng | Chưa hoàn thiện |
-| 16 | profile | Xem hồ sơ người dùng | Chưa hoàn thiện |
-| 17 | profile | Sửa hồ sơ, đổi ảnh đại diện | Chưa hoàn thiện |
-| 18 | profile | Đấu giá của tôi | Chưa hoàn thiện |
-| 19 | profile | Yêu thích / đã xem gần đây (sqflite) | Chưa hoàn thiện |
-| 20 | profile | Cài đặt giao diện sáng/tối (shared_preferences) | Chưa hoàn thiện (đã có code, chưa kiểm tra trên máy) |
+| 16 | profile | Xem hồ sơ người dùng (realtime `users/{uid}`) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 17 | profile | Sửa tên, SĐT, địa chỉ, ảnh đại diện (nén < 100KB, base64 hoặc URL) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 18 | profile | Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 19 | profile | Đấu giá của tôi | Chưa hoàn thiện |
+| 20 | profile | Yêu thích / đã xem gần đây (sqflite) | Chưa hoàn thiện |
+| 21 | profile | Cài đặt giao diện sáng/tối (shared_preferences) | Chưa hoàn thiện (đã có code, chưa kiểm tra trên máy) |
 
 ## Firebase
 
