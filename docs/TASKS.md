@@ -54,9 +54,10 @@
 
 ## Hoàng — `feature/hoang-profile`
 
-- [ ] `FirestoreUserService`: getUser, watchUser, createOrUpdateUser, updateUser
-- [ ] Màn hình Hồ sơ (ảnh, tên, email, SĐT) realtime
-- [ ] Màn hình Sửa hồ sơ + đổi ảnh đại diện (dùng `ImageHelper`)
+- [ ] `FirestoreUserService`: getUser, watchUser, createOrUpdateUser, updateUser — _đã code (19/12), chờ chạy thử với Firebase thật_
+- [ ] Màn hình Hồ sơ (ảnh, tên, email, SĐT) realtime — _đã code (19/12), chờ chạy thử với Firebase thật_
+- [ ] Màn hình Sửa hồ sơ + đổi ảnh đại diện (dùng `ImageHelper`) — _đã code (19/12), chờ chạy thử với Firebase thật_
+- [ ] Màn hình Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) — _đã code (19/12), chờ chạy thử với Firebase thật_
 - [ ] `SqfliteLocalDbService`: bảng favorites, recently_viewed
 - [ ] Màn hình Yêu thích + Đã xem gần đây
 - [ ] Màn hình Đấu giá của tôi
