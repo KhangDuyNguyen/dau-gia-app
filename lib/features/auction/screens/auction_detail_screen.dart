@@ -290,6 +290,7 @@ class _PriceBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = auction;
     final theme = Theme.of(context);
+    final ended = a.effectiveStatusAt(DateTime.now()) == AuctionStatus.ended;
     Widget cell(String label, String value) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,7 +315,7 @@ class _PriceBox extends StatelessWidget {
             PriceText(a.currentPrice, fontSize: 26),
             if (a.highestBidderName != null && a.highestBidderName!.isNotEmpty)
               Text(
-                'Dẫn đầu: ${a.highestBidderName}',
+                '${ended ? 'Người thắng' : 'Dẫn đầu'}: ${a.highestBidderName}',
                 style: theme.textTheme.bodySmall,
               ),
             const SizedBox(height: 10),
@@ -354,9 +355,9 @@ class AuctionBiddingSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CountdownTimer(auction: auction),  // ← Fixed: pass auction object
-        BidPanel(auction: auction),        // ← Fixed: pass auction object
-        BidHistoryList(auctionId: auction.id),  // ← Correct (needs auctionId)
+        CountdownTimer(auction: auction),
+        BidPanel(auction: auction),
+        BidHistoryList(auctionId: auction.id),
       ],
     );
   }
