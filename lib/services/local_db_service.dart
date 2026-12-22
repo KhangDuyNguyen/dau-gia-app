@@ -1,18 +1,48 @@
 /// Hợp đồng cho dữ liệu cục bộ bằng sqflite: danh sách yêu thích và
 /// đã xem gần đây. Phụ trách: Hoàng (feature/hoang-profile).
+///
+/// Hai bảng: [LocalDbTables.favorites] và [LocalDbTables.recentViews], cột
+/// giống [LocalAuctionItem.toMap], khóa chính `auctionId`.
 abstract class LocalDbService {
+  /// Số phiên "đã xem gần đây" tối đa được giữ lại.
+  static const int maxRecentViews = 50;
+
   /// Mở/tạo database. Gọi một lần lúc khởi động app.
   Future<void> init();
 
+  // ---------- Yêu thích ----------
+
+  /// Thêm (hoặc ghi đè nếu đã có) một phiên vào yêu thích.
   Future<void> addFavorite(LocalAuctionItem item);
+
+  /// Cập nhật bản lưu (tên, ảnh, giá, giờ kết thúc) của phiên đã yêu thích,
+  /// giữ nguyên `savedAt`. Trả về false nếu phiên chưa được yêu thích.
+  Future<bool> updateFavorite(LocalAuctionItem item);
   Future<void> removeFavorite(String auctionId);
   Future<bool> isFavorite(String auctionId);
-  Future<List<LocalAuctionItem>> getFavorites();
 
-  /// Lưu phiên vừa xem (ghi đè nếu đã có, cập nhật savedAt).
+  /// Mới thêm trước.
+  Future<List<LocalAuctionItem>> getFavorites();
+  Future<void> clearFavorites();
+
+  // ---------- Đã xem gần đây ----------
+
+  /// Lưu phiên vừa xem (ghi đè nếu đã có, cập nhật savedAt). Chỉ giữ
+  /// [maxRecentViews] phiên mới nhất.
   Future<void> addRecentlyViewed(LocalAuctionItem item);
+
+  /// Mới xem trước.
   Future<List<LocalAuctionItem>> getRecentlyViewed({int limit = 20});
+  Future<void> removeRecentlyViewed(String auctionId);
   Future<void> clearRecentlyViewed();
+}
+
+/// Tên bảng sqflite.
+class LocalDbTables {
+  LocalDbTables._();
+
+  static const String favorites = 'favorites';
+  static const String recentViews = 'recent_views';
 }
 
 /// Bản tóm tắt một phiên lưu cục bộ (không lưu ảnh base64 để DB nhẹ).

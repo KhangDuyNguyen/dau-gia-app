@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/routes/app_routes.dart';
 import 'screens/change_password_screen.dart';
 import 'screens/edit_profile_screen.dart';
+import 'screens/favorites_screen.dart';
 import 'screens/my_auctions_screen.dart';
 import 'screens/my_bids_screen.dart';
 import 'screens/settings_screen.dart';
@@ -24,6 +25,10 @@ final List<RouteBase> profileRoutes = [
   GoRoute(
     path: AppRoutes.myBids,
     builder: (context, state) => const MyBidsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.recentViews,
+    builder: (context, state) => const FavoritesScreen(initialTab: 1),
   ),
   GoRoute(
     path: AppRoutes.settings,

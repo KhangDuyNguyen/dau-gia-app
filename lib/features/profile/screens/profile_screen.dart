@@ -6,6 +6,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../models/user_model.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/favorites_provider.dart';
 import '../../../services/user_service.dart';
 import '../widgets/profile_avatar.dart';
 
@@ -87,6 +88,7 @@ class _ProfileBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final favorites = context.watch<FavoritesProvider>();
     final name = profile.displayName.trim().isEmpty
         ? 'Chưa đặt tên'
         : profile.displayName;
@@ -167,6 +169,12 @@ class _ProfileBody extends StatelessWidget {
           title: 'Lịch sử đặt giá của tôi',
           subtitle: 'Đang dẫn đầu / bị vượt / thắng / thua',
           onTap: () => context.push(AppRoutes.myBids),
+        ),
+        _MenuTile(
+          icon: Icons.history,
+          title: 'Xem gần đây',
+          subtitle: '${favorites.recent.length} phiên',
+          onTap: () => context.push(AppRoutes.recentViews),
         ),
         const Divider(),
         _MenuTile(

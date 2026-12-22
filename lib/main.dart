@@ -15,6 +15,7 @@ import 'providers/auth_provider.dart';
 import 'features/profile/services/account_service.dart';
 import 'features/profile/services/my_bids_service.dart';
 import 'providers/bid_provider.dart';
+import 'providers/favorites_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auction_service.dart';
 import 'services/auth_service.dart';
@@ -34,6 +35,8 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final localDb = SqfliteLocalDbService();
   await localDb.init();
+  final favoritesProvider = FavoritesProvider(localDb);
+  await favoritesProvider.load();
 
   // Tạo service ở một chỗ duy nhất; màn hình lấy qua context.read<XxxService>().
   final AuthService authService = FirebaseAuthService();
@@ -52,6 +55,9 @@ Future<void> main() async {
         Provider<LocalDbService>.value(value: localDb),
         Provider<AccountService>(create: (_) => FirebaseAccountService()),
         Provider<MyBidsService>(create: (_) => FirestoreMyBidsService()),
+        ChangeNotifierProvider<FavoritesProvider>.value(
+          value: favoritesProvider,
+        ),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
         ChangeNotifierProvider(create: (_) => AuctionProvider(auctionService)),
