@@ -43,6 +43,6 @@ class DefaultFirebaseOptions {
     projectId: 'your-project-id',
     storageBucket: 'your-project-id.firebasestorage.app',
     iosClientId: 'YOUR_IOS_CLIENT_ID.apps.googleusercontent.com',
-    iosBundleId: 'com.hutech.dau_gia_app',
+    iosBundleId: 'com.hutech.dauGiaApp',
   );
 }
