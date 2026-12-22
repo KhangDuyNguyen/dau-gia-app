@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../models/auction_model.dart';
 import '../../../providers/bid_provider.dart';
 
@@ -22,7 +23,9 @@ class CountdownTimer extends StatefulWidget {
 class _CountdownTimerState extends State<CountdownTimer> {
   Timer? _timer;
   Duration _remaining = Duration.zero;
-  bool _hasTriggeredClose = false;
+
+  /// Số giây đã trôi qua kể từ khi hết giờ mà phiên vẫn chưa được đóng.
+  int _secondsUnclosed = 0;
 
   @override
   void initState() {
@@ -45,19 +48,19 @@ class _CountdownTimerState extends State<CountdownTimer> {
     setState(() {
       _remaining = widget.auction.timeLeftAt(DateTime.now());
 
-      // Trigger auto-close when time expires
+      // Hết giờ: đóng phiên ngay, rồi thử lại mỗi 5 giây tới khi đóng được.
+      // Server từ chối nếu đồng hồ máy này chạy nhanh hơn, hoặc đang mất mạng.
       if (_remaining == Duration.zero &&
-          !_hasTriggeredClose &&
-          widget.auction.status == 'active') {
-        _hasTriggeredClose = true;
-        context.read<BidProvider>().closeAuctionIfExpired(widget.auction.id);
+          widget.auction.status == AuctionStatus.active) {
+        if (_secondsUnclosed % 5 == 0) {
+          context.read<BidProvider>().closeAuctionIfExpired(widget.auction.id);
+        }
+        _secondsUnclosed++;
       }
     });
   }
 
   String _formatDuration(Duration d) {
-    if (d == Duration.zero) return 'Đã kết thúc';
-
     final days = d.inDays;
     final hours = d.inHours % 24;
     final minutes = d.inMinutes % 60;
@@ -85,25 +88,26 @@ class _CountdownTimerState extends State<CountdownTimer> {
 
   @override
   Widget build(BuildContext context) {
-    final isExpired = _remaining == Duration.zero;
+    final status = widget.auction.effectiveStatusAt(DateTime.now());
+    final isClosed = status != AuctionStatus.active;
+    final scheme = Theme.of(context).colorScheme;
+    final (background, foreground) = isClosed
+        ? (scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
+        : (scheme.primaryContainer, scheme.onPrimaryContainer);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isExpired ? Colors.red[50] : Colors.orange[50],
+        color: background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isExpired ? Colors.red[200]! : Colors.orange[200]!,
-          width: 2,
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isExpired ? Icons.lock_clock : Icons.timer,
-            color: isExpired ? Colors.red[700] : Colors.orange[700],
+            isClosed ? Icons.lock_clock : Icons.timer,
+            color: foreground,
             size: 32,
           ),
           const SizedBox(width: 12),
@@ -112,20 +116,22 @@ class _CountdownTimerState extends State<CountdownTimer> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                isExpired ? 'Đã kết thúc' : 'Thời gian còn lại',
+                isClosed ? 'Phiên đấu giá' : 'Thời gian còn lại',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey[600],
+                  color: foreground,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                _formatDuration(_remaining),
+                isClosed
+                    ? AuctionStatus.label(status)
+                    : _formatDuration(_remaining),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: isExpired ? Colors.red[700] : Colors.orange[800],
+                  color: foreground,
                 ),
               ),
             ],

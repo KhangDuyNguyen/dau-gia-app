@@ -85,6 +85,13 @@ class FirestoreBidService implements BidService {
       if (e.code == 'aborted' || e.code == 'failed-precondition') {
         throw const BidException('Có người vừa đặt giá. Vui lòng thử lại');
       }
+      // Rules từ chối: server thấy phiên đã hết giờ (đồng hồ máy chạy chậm)
+      // hoặc giá không còn cao hơn giá hiện tại.
+      if (e.code == 'permission-denied') {
+        throw const BidException(
+          'Không đặt được giá: phiên đã kết thúc hoặc giá vừa thay đổi',
+        );
+      }
       // Network errors
       if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
         throw const BidException('Không có kết nối mạng. Vui lòng kiểm tra và thử lại');
