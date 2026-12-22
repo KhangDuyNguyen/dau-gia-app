@@ -162,6 +162,12 @@ class _ProfileBody extends StatelessWidget {
           subtitle: 'Các phiên bạn đã đăng bán',
           onTap: () => context.push(AppRoutes.myAuctions),
         ),
+        _MenuTile(
+          icon: Icons.gavel,
+          title: 'Lịch sử đặt giá của tôi',
+          subtitle: 'Đang dẫn đầu / bị vượt / thắng / thua',
+          onTap: () => context.push(AppRoutes.myBids),
+        ),
         const Divider(),
         _MenuTile(
           icon: Icons.settings_outlined,

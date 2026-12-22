@@ -29,6 +29,11 @@ và `google-services.json` qua nhóm chat riêng, và gửi mã SHA-1 của máy
 2. Location: `asia-southeast1 (Singapore)` (không đổi được sau này).
 3. Chọn **Start in production mode** → **Create**.
 4. Tab **Rules** → xóa nội dung cũ → dán toàn bộ file [`firestore.rules`](../firestore.rules) → **Publish**.
+5. Index cho màn hình **Lịch sử đặt giá của tôi** (module profile): tab **Indexes** →
+   **Single field** → **Add exemption** → Collection ID `bids`, Field path `bidderId` →
+   bật **Collection group scope / Ascending** → **Save** (đợi vài phút cho index chạy xong).
+   Cấu hình giống hệt có trong [`firestore.indexes.json`](../firestore.indexes.json).
+   Nếu quên bước này, màn hình sẽ báo lỗi kèm đường link tạo index (mở link là tạo được).
 
 ## 4. Cài công cụ dòng lệnh (PowerShell)
 

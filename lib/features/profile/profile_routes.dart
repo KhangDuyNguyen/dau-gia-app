@@ -4,6 +4,7 @@ import '../../core/routes/app_routes.dart';
 import 'screens/change_password_screen.dart';
 import 'screens/edit_profile_screen.dart';
 import 'screens/my_auctions_screen.dart';
+import 'screens/my_bids_screen.dart';
 import 'screens/settings_screen.dart';
 
 /// Route module profile. Hồ sơ và Yêu thích nằm trong tab của HomeShell.
@@ -19,6 +20,10 @@ final List<RouteBase> profileRoutes = [
   GoRoute(
     path: AppRoutes.myAuctions,
     builder: (context, state) => const MyAuctionsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.myBids,
+    builder: (context, state) => const MyBidsScreen(),
   ),
   GoRoute(
     path: AppRoutes.settings,
