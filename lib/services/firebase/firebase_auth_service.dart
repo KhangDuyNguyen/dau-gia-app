@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/public_name.dart';
 import '../../models/user_model.dart';
 import '../auth_service.dart';
 import 'auth_error_translator.dart';
@@ -138,7 +139,7 @@ class FirebaseAuthService implements AuthService {
             final result = await _auth.signInWithCredential(credential);
             await _createProfileIfMissing(
               result.user!,
-              displayName: phoneNumber,
+              displayName: phoneAccountName(phoneNumber),
               phoneNumber: phoneNumber,
             );
             onAutoVerified?.call();
@@ -176,7 +177,7 @@ class FirebaseAuthService implements AuthService {
       final phone = user.phoneNumber ?? '';
       await _createProfileIfMissing(
         user,
-        displayName: phone.isEmpty ? 'Người dùng mới' : phone,
+        displayName: phoneAccountName(phone),
         phoneNumber: phone,
       );
     } on FirebaseAuthException catch (e) {
