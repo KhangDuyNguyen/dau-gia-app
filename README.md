@@ -2,18 +2,18 @@
 
 Đồ án môn **Lập trình trên thiết bị di động (CMP177)** — HUTECH. Nhóm 4 thành viên.
 
-Ứng dụng Android viết bằng Flutter cho phép người dùng đăng sản phẩm, tìm kiếm và
+Ứng dụng Android và iOS viết bằng Flutter cho phép người dùng đăng sản phẩm, tìm kiếm và
 đấu giá **thời gian thực**: khi một người đặt giá, màn hình của mọi người đang xem
 phiên đó cập nhật ngay, không cần tải lại.
 
-> Trạng thái hiện tại: **mới dựng khung**. Mọi chức năng trong bảng bên dưới đều
-> đang *Chưa hoàn thiện*; bảng sẽ được cập nhật khi từng phần xong.
+> Trạng thái (22/12): code của cả 4 module đã ghép chung, test tự động đạt. **Chưa chạy
+> với Firebase thật** nên các chức năng trong bảng bên dưới vẫn ghi *Chưa hoàn thiện*.
 
 ## Công nghệ
 
 | Thành phần | Công nghệ | Mục đích |
 |---|---|---|
-| Ngôn ngữ / UI | Flutter, Dart (null-safety) | Xây dựng app Android |
+| Ngôn ngữ / UI | Flutter, Dart (null-safety) | Xây dựng app Android và iOS |
 | Quản lý trạng thái | provider | Chia sẻ trạng thái đăng nhập, bộ lọc, cài đặt |
 | Điều hướng | go_router | Route theo đường dẫn, truyền tham số `/auction/:id` |
 | Xác thực | Firebase Authentication | Đăng ký email + link xác minh, OTP số điện thoại, quên mật khẩu |
@@ -24,7 +24,7 @@ phiên đó cập nhật ngay, không cần tải lại.
 | Lưu cục bộ | shared_preferences | Cài đặt giao diện, email gần nhất |
 | Lưu cục bộ | sqflite, path | Bảng `favorites` (yêu thích) và `recent_views` (xem gần đây) |
 | Định dạng | intl | Tiền VND, ngày giờ |
-| Kiểm thử | flutter_test, sqflite_common_ffi | Test model, validator, CRUD sqflite chạy trên máy tính (`flutter test`) |
+| Kiểm thử | flutter_test, fake_cloud_firestore, sqflite_common_ffi | Test model, validator, CRUD sqflite và luồng đặt giá nhiều máy với Firestore giả (`flutter test`) |
 
 Không dùng Cloud Functions: khi hết giờ, client đóng phiên bằng transaction
 (chỉ đóng nếu `endTime` đã qua và phiên chưa đóng). Rules cho phép việc này.
@@ -66,15 +66,17 @@ flutter pub get
 
 ### Lấy file cấu hình Firebase (bắt buộc)
 
-Hai file sau **không có trên Git** vì chứa key của project Firebase:
+Các file sau **không có trên Git** vì chứa key của project Firebase:
 
 | File | Đặt ở đâu |
 |---|---|
 | `firebase_options.dart` | `lib\firebase_options.dart` |
-| `google-services.json` | `android\app\google-services.json` |
+| `google-services.json` | `android\app\google-services.json` (thiếu file này thì không build được Android) |
+| `GoogleService-Info.plist` | `ios\Runner\GoogleService-Info.plist` (chỉ cần khi chạy iOS) |
 
-Trưởng nhóm gửi hai file này qua **nhóm chat riêng** của nhóm. Tải về và chép vào
-đúng vị trí trên. Không gửi hai file này lên Git, issue hay nơi công khai.
+Dương (người tạo project Firebase) hoặc trưởng nhóm gửi các file này qua **nhóm chat
+riêng** của nhóm. Tải về và chép vào đúng vị trí trên. Không gửi lên Git, issue hay nơi
+công khai.
 
 Nếu chỉ muốn chạy `flutter analyze` khi chưa có file thật:
 
@@ -91,6 +93,9 @@ flutter emulators
 flutter emulators --launch <ten_may_ao>
 flutter run
 ```
+
+Chạy iOS cần máy Mac có Xcode: mở iOS Simulator rồi `flutter run`. Đăng nhập OTP trên iOS
+cần thêm một bước, xem [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) mục 6.
 
 Chạy kiểm tra trước khi push:
 
@@ -115,7 +120,7 @@ flutter run --dart-define=PHONE_TEST_MODE=true
   |---|---|
   | Khang | `feature/khang-auth` |
   | Đạt | `feature/dat-auction` |
-  | Dương | `feature/duong-bidding` |
+  | Dương | `feature/bidding-module-duong` |
   | Hoàng | `feature/hoang-profile` |
 
 - Commit nhỏ, message rõ ràng theo dạng `loại(module): mô tả`, ví dụ
@@ -167,16 +172,16 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 10 | auction | Xem chi tiết sản phẩm | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 11 | bidding | Đặt giá (Firestore transaction) | Chưa hoàn thiện |
-| 12 | bidding | Cập nhật giá thời gian thực trên nhiều máy | Chưa hoàn thiện |
-| 13 | bidding | Đồng hồ đếm ngược | Chưa hoàn thiện |
-| 14 | bidding | Lịch sử đặt giá | Chưa hoàn thiện |
-| 15 | bidding | Kết thúc phiên khi hết giờ, xác định người thắng | Chưa hoàn thiện |
+| 11 | bidding | Đặt giá (Firestore transaction) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 12 | bidding | Cập nhật giá thời gian thực trên nhiều máy | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 13 | bidding | Đồng hồ đếm ngược | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 14 | bidding | Lịch sử đặt giá | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 15 | bidding | Kết thúc phiên khi hết giờ, xác định người thắng | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 16 | profile | Xem hồ sơ người dùng (realtime `users/{uid}`) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 17 | profile | Sửa tên, SĐT, địa chỉ, ảnh đại diện (nén < 100KB, base64 hoặc URL) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 18 | profile | Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 19 | profile | Phiên đấu giá của tôi (các phiên mình đăng, lọc theo trạng thái, người thắng) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code; cần index `bids.bidderId` và module bidding đã merge) |
+| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code; cần index `bids.bidderId` trên Firebase) |
 | 21 | profile | Yêu thích + xem gần đây (sqflite, CRUD), nút tim trên thẻ sản phẩm | Chưa hoàn thiện (đã code, test CRUD tự động qua; chưa chạy trên máy ảo) |
 | 22 | profile | Cài đặt sáng/tối (shared_preferences), đăng xuất | Chưa hoàn thiện (đã code, chưa chạy trên máy ảo) |
 
