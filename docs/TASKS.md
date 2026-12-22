@@ -58,10 +58,11 @@
 - [ ] Màn hình Hồ sơ (ảnh, tên, email, SĐT) realtime — _đã code (19/12), chờ chạy thử với Firebase thật_
 - [ ] Màn hình Sửa hồ sơ + đổi ảnh đại diện (dùng `ImageHelper`) — _đã code (19/12), chờ chạy thử với Firebase thật_
 - [ ] Màn hình Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) — _đã code (19/12), chờ chạy thử với Firebase thật_
-- [ ] `SqfliteLocalDbService`: bảng favorites, recently_viewed
-- [ ] Màn hình Yêu thích + Đã xem gần đây
-- [ ] Màn hình Đấu giá của tôi
-- [ ] Màn hình Cài đặt (sáng/tối đã có sẵn, kiểm tra trên máy)
+- [ ] `SqfliteLocalDbService`: bảng `favorites`, `recent_views` (CRUD đầy đủ, có test) — _đã code (22/12), chờ chạy thử trên máy ảo_
+- [ ] Màn hình Yêu thích + Đã xem gần đây, nút tim trên `AuctionCard` và màn chi tiết — _đã code (22/12), chờ chạy thử trên máy ảo_
+- [ ] Màn hình Phiên đấu giá của tôi — _đã code (22/12), chờ chạy thử trên máy ảo_
+- [ ] Màn hình Lịch sử đặt giá của tôi (collection group `bids`, cần index) — _đã code (22/12), chờ chạy thử trên máy ảo_
+- [ ] Màn hình Cài đặt (sáng/tối, đăng xuất) — _đã code (22/12), chờ chạy thử trên máy ảo_
 
 ## Việc chung cuối kỳ
 

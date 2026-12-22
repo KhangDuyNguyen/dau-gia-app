@@ -22,8 +22,9 @@ phiên đó cập nhật ngay, không cần tải lại.
 | Chống đặt giá trùng | Firestore transaction + `firestore.rules` | Hai người đặt cùng lúc chỉ một người thắng |
 | Ảnh | image_picker, flutter_image_compress | Chọn ảnh, nén < 300KB, lưu base64 (không dùng Storage) |
 | Lưu cục bộ | shared_preferences | Cài đặt giao diện, email gần nhất |
-| Lưu cục bộ | sqflite, path | Danh sách yêu thích, đã xem gần đây |
+| Lưu cục bộ | sqflite, path | Bảng `favorites` (yêu thích) và `recent_views` (xem gần đây) |
 | Định dạng | intl | Tiền VND, ngày giờ |
+| Kiểm thử | flutter_test, sqflite_common_ffi | Test model, validator, CRUD sqflite chạy trên máy tính (`flutter test`) |
 
 Không dùng Cloud Functions: khi hết giờ, client đóng phiên bằng transaction
 (chỉ đóng nếu `endTime` đã qua và phiên chưa đóng). Rules cho phép việc này.
@@ -89,6 +90,13 @@ Copy-Item lib\firebase_options.example.dart lib\firebase_options.dart
 flutter emulators
 flutter emulators --launch <ten_may_ao>
 flutter run
+```
+
+Chạy kiểm tra trước khi push:
+
+```powershell
+flutter analyze
+flutter test
 ```
 
 Demo đăng nhập OTP bằng **số điện thoại test** của Firebase (không gửi SMS thật, chạy
@@ -167,9 +175,10 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | 16 | profile | Xem hồ sơ người dùng (realtime `users/{uid}`) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 17 | profile | Sửa tên, SĐT, địa chỉ, ảnh đại diện (nén < 100KB, base64 hoặc URL) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 18 | profile | Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 19 | profile | Đấu giá của tôi | Chưa hoàn thiện |
-| 20 | profile | Yêu thích / đã xem gần đây (sqflite) | Chưa hoàn thiện |
-| 21 | profile | Cài đặt giao diện sáng/tối (shared_preferences) | Chưa hoàn thiện (đã có code, chưa kiểm tra trên máy) |
+| 19 | profile | Phiên đấu giá của tôi (các phiên mình đăng, lọc theo trạng thái, người thắng) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code; cần index `bids.bidderId` và module bidding đã merge) |
+| 21 | profile | Yêu thích + xem gần đây (sqflite, CRUD), nút tim trên thẻ sản phẩm | Chưa hoàn thiện (đã code, test CRUD tự động qua; chưa chạy trên máy ảo) |
+| 22 | profile | Cài đặt sáng/tối (shared_preferences), đăng xuất | Chưa hoàn thiện (đã code, chưa chạy trên máy ảo) |
 
 ## Firebase
 
