@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/public_name.dart';
 import '../../../models/auction_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/bid_provider.dart';
+import '../../../services/user_service.dart';
 
 /// Khu vực nhập giá và nút "Đặt giá". Phụ trách: Dương.
 class BidPanel extends StatefulWidget {
@@ -20,6 +22,17 @@ class BidPanel extends StatefulWidget {
 class _BidPanelState extends State<BidPanel> {
   final _controller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  /// Khóa nút từ lúc bấm tới lúc có kết quả, kể cả khi đang lấy tên.
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // BidProvider dùng chung cho mọi phiên: bỏ lỗi còn lại của phiên vừa xem.
+    final provider = context.read<BidProvider>();
+    WidgetsBinding.instance.addPostFrameCallback((_) => provider.clearError());
+  }
 
   @override
   void dispose() {
@@ -36,57 +49,43 @@ class _BidPanelState extends State<BidPanel> {
         uid != widget.auction.sellerId;
   }
 
-  void _onQuickBid() {
+  /// Trả về true nếu đặt được giá.
+  Future<bool> _placeBid(int amount) async {
+    final user = context.read<AuthProvider>().user;
+    if (user == null || _sending) return false;
     final provider = context.read<BidProvider>();
-    final authProvider = context.read<AuthProvider>();
-    
-    provider.clearError();
-    
-    final amount = widget.auction.currentPrice + widget.auction.bidIncrement;
-    final user = authProvider.user;
-    
-    if (user == null) return;
-    
-    provider.placeBid(
+    final users = context.read<UserService>();
+
+    setState(() => _sending = true);
+    await provider.placeBid(
       auctionId: widget.auction.id,
       amount: amount,
       bidderId: user.uid,
-      bidderName: user.displayName ?? 'Người dùng',
+      bidderName: await publicNameOf(user, users),
     );
+    if (mounted) setState(() => _sending = false);
+    return provider.errorMessage == null;
   }
 
-  void _onManualBid() {
+  void _onQuickBid() => _placeBid(widget.auction.minNextBid);
+
+  Future<void> _onManualBid() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     final amount = int.tryParse(_controller.text);
     if (amount == null) return;
-    
-    final provider = context.read<BidProvider>();
-    final authProvider = context.read<AuthProvider>();
-    final user = authProvider.user;
-    
-    if (user == null) return;
-    
-    provider.clearError();
-    
-    provider.placeBid(
-      auctionId: widget.auction.id,
-      amount: amount,
-      bidderId: user.uid,
-      bidderName: user.displayName ?? 'Người dùng',
-    ).then((_) {
-      if (provider.errorMessage == null) {
-        _controller.clear();
-      }
-    });
+
+    if (await _placeBid(amount) && mounted) _controller.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<BidProvider>(
       builder: (context, provider, _) {
-        final minAmount = widget.auction.currentPrice + widget.auction.bidIncrement;
-        
+        final minAmount = widget.auction.minNextBid;
+        final scheme = Theme.of(context).colorScheme;
+        final busy = _sending || provider.isPlacing;
+
         return Card(
           margin: const EdgeInsets.all(16),
           child: Padding(
@@ -103,15 +102,15 @@ class _BidPanelState extends State<BidPanel> {
                 Text(
                   'Giá đặt tối thiểu: ${Formatters.currency(minAmount)}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 16),
                 
                 // Quick bid button
                 ElevatedButton.icon(
-                  onPressed: _canBid && !provider.isPlacing ? _onQuickBid : null,
-                  icon: provider.isPlacing
+                  onPressed: _canBid && !busy ? _onQuickBid : null,
+                  icon: busy
                       ? const SizedBox(
                           width: 16,
                           height: 16,
@@ -139,7 +138,7 @@ class _BidPanelState extends State<BidPanel> {
                       Expanded(
                         child: TextFormField(
                           controller: _controller,
-                          enabled: _canBid && !provider.isPlacing,
+                          enabled: _canBid && !busy,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
@@ -167,7 +166,7 @@ class _BidPanelState extends State<BidPanel> {
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
-                        onPressed: _canBid && !provider.isPlacing ? _onManualBid : null,
+                        onPressed: _canBid && !busy ? _onManualBid : null,
                         child: const Text('Đặt giá'),
                       ),
                     ],
@@ -180,18 +179,21 @@ class _BidPanelState extends State<BidPanel> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red[50],
-                      border: Border.all(color: Colors.red[300]!),
+                      color: scheme.errorContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.error_outline, color: Colors.red[700], size: 20),
+                        Icon(
+                          Icons.error_outline,
+                          color: scheme.onErrorContainer,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             provider.errorMessage!,
-                            style: TextStyle(color: Colors.red[700]),
+                            style: TextStyle(color: scheme.onErrorContainer),
                           ),
                         ),
                       ],
@@ -205,17 +207,21 @@ class _BidPanelState extends State<BidPanel> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.grey[200],
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline, color: Colors.grey[700], size: 20),
+                        Icon(
+                          Icons.info_outline,
+                          color: scheme.onSurfaceVariant,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             _getDisabledReason(),
-                            style: TextStyle(color: Colors.grey[700]),
+                            style: TextStyle(color: scheme.onSurfaceVariant),
                           ),
                         ),
                       ],
