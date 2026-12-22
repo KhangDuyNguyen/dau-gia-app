@@ -17,13 +17,14 @@ class BidHistoryList extends StatefulWidget {
 }
 
 class _BidHistoryListState extends State<BidHistoryList> {
-  final _scrollController = ScrollController();
-  List<BidModel> _previousBids = [];
+  /// Giữ stream trong State: gọi watchBids() trong build() sẽ mở lại listener
+  /// Firestore mỗi lần BidProvider thông báo (2 lần cho mỗi lượt đặt giá).
+  late final Stream<List<BidModel>> _bids;
 
   @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _bids = context.read<BidProvider>().watchBids(widget.auctionId);
   }
 
   String _formatRelativeTime(DateTime time) {
@@ -37,11 +38,13 @@ class _BidHistoryListState extends State<BidHistoryList> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<BidProvider>();
-    final currentUserId = context.watch<AuthProvider>().user?.uid;
+    final currentUserId = context.select<AuthProvider, String?>(
+      (p) => p.user?.uid,
+    );
+    final scheme = Theme.of(context).colorScheme;
 
     return StreamBuilder<List<BidModel>>(
-      stream: provider.watchBids(widget.auctionId),
+      stream: _bids,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(
@@ -50,11 +53,11 @@ class _BidHistoryListState extends State<BidHistoryList> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                  Icon(Icons.error_outline, color: scheme.error, size: 48),
                   const SizedBox(height: 8),
                   Text(
                     'Không tải được lịch sử đặt giá',
-                    style: TextStyle(color: Colors.grey[600]),
+                    style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -77,11 +80,11 @@ class _BidHistoryListState extends State<BidHistoryList> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.gavel, color: Colors.grey[400], size: 48),
+                  Icon(Icons.gavel, color: scheme.outline, size: 48),
                   const SizedBox(height: 8),
                   Text(
                     'Chưa có lượt đặt giá nào',
-                    style: TextStyle(color: Colors.grey[600]),
+                    style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -89,20 +92,8 @@ class _BidHistoryListState extends State<BidHistoryList> {
           );
         }
 
-        // Auto-scroll to top when new bid arrives
-        if (bids.length > _previousBids.length) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (_scrollController.hasClients) {
-              _scrollController.animateTo(
-                0,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-              );
-            }
-          });
-        }
-        _previousBids = bids;
-
+        // Danh sách nằm trong ListView của màn chi tiết nên không tự cuộn
+        // riêng (Expanded ở đây làm vỡ layout). Tối đa 50 lượt, mới nhất ở đầu.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -115,25 +106,15 @@ class _BidHistoryListState extends State<BidHistoryList> {
                     ),
               ),
             ),
-            Expanded(
-              child: ListView.separated(
-                controller: _scrollController,
-                itemCount: bids.length,
-                separatorBuilder: (context, index) => const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  final bid = bids[index];
-                  final isHighest = index == 0;
-                  final isOwnBid = bid.bidderId == currentUserId;
-
-                  return _BidCard(
-                    bid: bid,
-                    isHighest: isHighest,
-                    isOwnBid: isOwnBid,
-                    formatTime: _formatRelativeTime,
-                  );
-                },
+            for (final (index, bid) in bids.indexed) ...[
+              if (index > 0) const Divider(height: 1),
+              _BidCard(
+                bid: bid,
+                isHighest: index == 0,
+                isOwnBid: bid.bidderId == currentUserId,
+                formatTime: _formatRelativeTime,
               ),
-            ),
+            ],
           ],
         );
       },
@@ -156,18 +137,25 @@ class _BidCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Màu theo theme để đọc được ở cả giao diện sáng và tối.
+    final scheme = Theme.of(context).colorScheme;
+    final (background, foreground) = isHighest
+        ? (scheme.primaryContainer, scheme.onPrimaryContainer)
+        : isOwnBid
+            ? (scheme.secondaryContainer, scheme.onSecondaryContainer)
+            : (null, scheme.onSurface);
     return Container(
-      color: isHighest
-          ? Colors.amber[50]
-          : isOwnBid
-              ? Colors.blue[50]
-              : null,
+      color: background,
       child: ListTile(
-        leading: isHighest
-            ? const Icon(Icons.emoji_events, color: Colors.orange)
-            : isOwnBid
-                ? const Icon(Icons.person, color: Colors.blue)
-                : const Icon(Icons.gavel, color: Colors.grey),
+        textColor: foreground,
+        iconColor: foreground,
+        leading: Icon(
+          isHighest
+              ? Icons.emoji_events
+              : isOwnBid
+                  ? Icons.person
+                  : Icons.gavel,
+        ),
         title: Row(
           children: [
             Expanded(
@@ -183,13 +171,13 @@ class _BidCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.orange,
+                  color: scheme.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
+                child: Text(
                   'Cao nhất',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: scheme.onPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -199,14 +187,14 @@ class _BidCard extends StatelessWidget {
         ),
         subtitle: Text(
           formatTime(bid.createdAt),
-          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          style: const TextStyle(fontSize: 12),
         ),
         trailing: Text(
           Formatters.currency(bid.amount),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: isHighest ? Colors.orange[700] : Colors.black87,
+            color: foreground,
           ),
         ),
       ),
