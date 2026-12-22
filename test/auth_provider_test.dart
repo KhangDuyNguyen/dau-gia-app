@@ -9,10 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// User giả: chỉ cần vài thuộc tính mà AuthProvider đọc.
 class FakeUser implements User {
-  FakeUser({this.email, this.emailVerified = false});
+  FakeUser({this.email, this.emailVerified = false, this.displayName});
 
   @override
   final String? email;
+  @override
+  final String? displayName;
   @override
   bool emailVerified;
   @override
@@ -47,6 +49,19 @@ class FakeAuthService implements AuthService {
   }) async {
     if (signInError != null) throw signInError!;
     emit(FakeUser(email: email, emailVerified: true));
+  }
+
+  /// Giống Firebase thật: sự kiện đăng nhập phát ra TRƯỚC khi có tên, sau đó
+  /// updateDisplayName() thay currentUser bằng object mới mà không phát lại.
+  @override
+  Future<void> registerWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    emit(FakeUser(email: email));
+    await settle();
+    _current = FakeUser(email: email, displayName: displayName);
   }
 
   @override
@@ -134,6 +149,23 @@ void main() {
 
       await auth.signIn(' khang@gmail.com ', '12345678');
       expect(auth.lastEmail, 'khang@gmail.com');
+    });
+  });
+
+  group('Người dùng hiện tại', () {
+    test('đăng ký xong thì có tên ngay, không cần mở lại app', () async {
+      final (service, auth) = await build({});
+      service.emit(null);
+      await settle();
+
+      await auth.register(
+        displayName: 'Duy Khang',
+        email: 'khang@gmail.com',
+        password: '12345678',
+      );
+      await settle();
+
+      expect(auth.user?.displayName, 'Duy Khang');
     });
   });
 
