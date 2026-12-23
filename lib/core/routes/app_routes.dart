@@ -26,5 +26,8 @@ class AppRoutes {
   // profile (Hoàng)
   static const String editProfile = '/profile/edit';
   static const String myAuctions = '/profile/my-auctions';
+  static const String myBids = '/profile/my-bids';
+  static const String recentViews = '/profile/recent';
+  static const String changePassword = '/profile/change-password';
   static const String settings = '/settings';
 }

@@ -1,67 +1,10 @@
-import 'dart:async';
-
 import 'package:dau_gia_app/core/constants/app_constants.dart';
 import 'package:dau_gia_app/providers/auth_provider.dart';
 import 'package:dau_gia_app/services/auth_service.dart';
-import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// User giả: chỉ cần vài thuộc tính mà AuthProvider đọc.
-class FakeUser implements User {
-  FakeUser({this.email, this.emailVerified = false});
-
-  @override
-  final String? email;
-  @override
-  bool emailVerified;
-  @override
-  String get uid => 'u1';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// AuthService giả, không cần Firebase.
-class FakeAuthService implements AuthService {
-  final _controller = StreamController<User?>.broadcast();
-  User? _current;
-  int signOutCalls = 0;
-  AuthFailure? signInError;
-
-  void emit(User? user) {
-    _current = user;
-    _controller.add(user);
-  }
-
-  @override
-  User? get currentUser => _current;
-
-  @override
-  Stream<User?> authStateChanges() => _controller.stream;
-
-  @override
-  Future<void> signInWithEmail({
-    required String email,
-    required String password,
-  }) async {
-    if (signInError != null) throw signInError!;
-    emit(FakeUser(email: email, emailVerified: true));
-  }
-
-  @override
-  Future<void> signOut() async {
-    signOutCalls++;
-    emit(null);
-  }
-
-  @override
-  Future<bool> reloadAndCheckEmailVerified() async =>
-      _current?.emailVerified ?? false;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import 'support/fake_auth.dart';
 
 Future<void> settle() => Future<void>.delayed(Duration.zero);
 
@@ -134,6 +77,23 @@ void main() {
 
       await auth.signIn(' khang@gmail.com ', '12345678');
       expect(auth.lastEmail, 'khang@gmail.com');
+    });
+  });
+
+  group('Người dùng hiện tại', () {
+    test('đăng ký xong thì có tên ngay, không cần mở lại app', () async {
+      final (service, auth) = await build({});
+      service.emit(null);
+      await settle();
+
+      await auth.register(
+        displayName: 'Duy Khang',
+        email: 'khang@gmail.com',
+        password: '12345678',
+      );
+      await settle();
+
+      expect(auth.user?.displayName, 'Duy Khang');
     });
   });
 

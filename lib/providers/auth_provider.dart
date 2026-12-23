@@ -42,7 +42,10 @@ class AuthProvider extends ChangeNotifier {
   int? _resendToken;
   String? _phoneNumber;
 
-  User? get user => _user;
+  /// Luôn đọc bản mới nhất từ service: sau updateDisplayName() hoặc reload(),
+  /// Firebase tạo object User mới, còn object trong sự kiện đăng nhập vẫn giữ
+  /// dữ liệu cũ (vd. vừa đăng ký xong thì displayName = null).
+  User? get user => _user == null ? null : _authService.currentUser ?? _user;
   bool get isLoggedIn => _user != null;
 
   /// false cho tới khi Firebase báo trạng thái lần đầu (dùng cho splash).

@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/image_helper.dart';
+import '../../../core/utils/public_name.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../models/auction_model.dart';
 import '../../../providers/auction_provider.dart';
@@ -230,7 +231,7 @@ class _AuctionFormState extends State<_AuctionForm> {
       _showSnack('Bạn cần đăng nhập để đăng sản phẩm');
       return;
     }
-    final sellerName = await _sellerName();
+    final sellerName = await publicNameOf(user, context.read<UserService>());
     if (!mounted) return;
 
     final now = DateTime.now();
@@ -259,25 +260,6 @@ class _AuctionFormState extends State<_AuctionForm> {
     } else {
       _showSnack(provider.errorMessage ?? 'Không đăng được sản phẩm');
     }
-  }
-
-  /// Tên hiển thị: ưu tiên hồ sơ `users/{uid}`, sau đó tài khoản Firebase.
-  Future<String> _sellerName() async {
-    final user = context.read<AuthProvider>().user!;
-    final userService = context.read<UserService>();
-    try {
-      final profile = await userService.getUser(user.uid);
-      if (profile != null && profile.displayName.trim().isNotEmpty) {
-        return profile.displayName.trim();
-      }
-    } catch (_) {
-      // UserService chưa sẵn sàng / lỗi mạng: dùng thông tin tài khoản.
-    }
-    final candidates = [user.displayName, user.email, user.phoneNumber];
-    for (final c in candidates) {
-      if (c != null && c.trim().isNotEmpty) return c.trim();
-    }
-    return 'Người bán';
   }
 
   @override

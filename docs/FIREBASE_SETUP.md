@@ -1,7 +1,17 @@
 # Cấu hình Firebase (trưởng nhóm làm một lần)
 
 Các thành viên khác **không cần** làm file này; chỉ cần nhận `firebase_options.dart`
-và `google-services.json` qua nhóm chat riêng, và gửi mã SHA-1 của máy mình (mục 6).
+và `google-services.json` (chạy iOS thì thêm `GoogleService-Info.plist`) qua nhóm chat
+riêng, và gửi mã SHA-1 của máy mình (mục 6).
+
+> **Hiện trạng 22/12** (theo `FIREBASE_READY.md` của Dương): đã có project
+> `dau-gia-app-23d60`, đã bật Email/Password, đã tạo Firestore ở `asia-southeast1`, đã
+> đăng ký app Android và iOS. **Không tạo project mới**, chỉ làm tiếp:
+>
+> 1. Dương thêm cả nhóm vào project: **Project settings → Users and permissions → Add member**.
+> 2. Bật **Phone** và thêm số thử (mục 2).
+> 3. Đăng lại `firestore.rules` vì có rule mới, rồi tạo index `bids.bidderId` (mục 3).
+> 4. Thêm SHA-1/SHA-256 của từng máy (mục 6), gửi lại file cấu hình (mục 7).
 
 ## 1. Tạo project
 
@@ -29,6 +39,11 @@ và `google-services.json` qua nhóm chat riêng, và gửi mã SHA-1 của máy
 2. Location: `asia-southeast1 (Singapore)` (không đổi được sau này).
 3. Chọn **Start in production mode** → **Create**.
 4. Tab **Rules** → xóa nội dung cũ → dán toàn bộ file [`firestore.rules`](../firestore.rules) → **Publish**.
+5. Index cho màn hình **Lịch sử đặt giá của tôi** (module profile): tab **Indexes** →
+   **Single field** → **Add exemption** → Collection ID `bids`, Field path `bidderId` →
+   bật **Collection group scope / Ascending** → **Save** (đợi vài phút cho index chạy xong).
+   Cấu hình giống hệt có trong [`firestore.indexes.json`](../firestore.indexes.json).
+   Nếu quên bước này, màn hình sẽ báo lỗi kèm đường link tạo index (mở link là tạo được).
 
 ## 4. Cài công cụ dòng lệnh (PowerShell)
 
@@ -55,7 +70,7 @@ Thêm thư mục chứa lệnh `flutterfire` vào PATH (chỉ làm một lần, 
 Trong thư mục project:
 
 ```powershell
-flutterfire configure --project=<PROJECT_ID> --platforms=android
+flutterfire configure --project=<PROJECT_ID> --platforms=android,ios
 ```
 
 Lệnh này tạo/sửa:
@@ -64,10 +79,11 @@ Lệnh này tạo/sửa:
 |---|---|
 | `lib/firebase_options.dart` | **Không** (đã có trong .gitignore) |
 | `android/app/google-services.json` | **Không** (đã có trong .gitignore) |
+| `ios/Runner/GoogleService-Info.plist` | **Không** (đã có trong .gitignore) |
 | `firebase.json` | **Không** (đã có trong .gitignore) |
 | `android/settings.gradle.kts`, `android/app/build.gradle.kts` (thêm plugin google-services) | **Có** |
 
-Kiểm tra trước khi commit: `git status` không được liệt kê ba file "Không" ở trên.
+Kiểm tra trước khi commit: `git status` không được liệt kê các file "Không" ở trên.
 
 ## 6. Thêm SHA-1 / SHA-256 (bắt buộc cho đăng nhập OTP trên Android)
 
@@ -86,7 +102,19 @@ General → Your apps → app Android → Add fingerprint**, thêm từng mã, r
 
 Máy ảo Android dùng để thử OTP nên là bản có **Google Play** (biểu tượng Play Store khi tạo AVD).
 
+### Đăng nhập OTP trên iOS (làm trên máy Mac)
+
+iOS Simulator không nhận được thông báo đẩy nên Firebase chuyển sang reCAPTCHA và cần một
+URL scheme để quay lại app. Thiếu bước này, app có thể tắt đột ngột khi bấm gửi mã.
+
+1. **Project settings → General → Your apps → app iOS** → chép **Encoded App ID**
+   (dạng `app-1-...-ios-...`).
+2. Mở `ios/Runner.xcworkspace` bằng Xcode → target **Runner → Info → URL Types → +** →
+   dán vào ô **URL Schemes**.
+3. Commit thay đổi của `ios/Runner/Info.plist` (App ID không phải key bí mật).
+
 ## 7. Gửi file cho nhóm
 
-Gửi `lib/firebase_options.dart` và `android/app/google-services.json` vào nhóm chat riêng.
+Gửi `lib/firebase_options.dart`, `android/app/google-services.json` và (cho bạn chạy iOS)
+`ios/Runner/GoogleService-Info.plist` vào nhóm chat riêng.
 Không đăng lên GitHub, issue, PR hay nhóm công khai.

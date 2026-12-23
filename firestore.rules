@@ -114,5 +114,12 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    // ---------- Lịch sử đặt giá của tôi (module profile) ----------
+    // Collection group query trên mọi `bids` (lọc theo bidderId) cần rule dạng
+    // {path=**}. Chỉ cho đọc, giống quyền đọc bids ở trên.
+    match /{path=**}/bids/{bidId} {
+      allow read: if signedIn();
+    }
   }
 }
