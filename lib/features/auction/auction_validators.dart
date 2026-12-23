@@ -72,6 +72,21 @@ class AuctionValidators {
     return null;
   }
 
+  /// Khoảng giá ở màn Tìm kiếm: ô nào cũng bỏ trống được, "từ" không lớn hơn
+  /// "đến".
+  static String? priceRange(String? from, String? to) {
+    bool filled(String? v) => (v ?? '').trim().isNotEmpty;
+    final min = parseMoney(from);
+    final max = parseMoney(to);
+    if ((filled(from) && min == null) || (filled(to) && max == null)) {
+      return 'Khoảng giá không hợp lệ';
+    }
+    if (min != null && max != null && min > max) {
+      return 'Giá "từ" không được lớn hơn giá "đến"';
+    }
+    return null;
+  }
+
   /// Thời gian kết thúc: sau hiện tại ít nhất 5 phút, tối đa 30 ngày.
   static String? endTime(DateTime? value, DateTime now) {
     if (value == null) return 'Vui lòng chọn thời gian kết thúc';
