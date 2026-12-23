@@ -34,11 +34,11 @@
 
 ## Đạt — `feature/dat-auction`
 
-- [ ] `FirestoreAuctionService`: createAuction, watchAuctions, watchAuction, watchAuctionsBySeller, update/cancel/delete — _đã code (19/12), chờ chạy thử với Firebase thật_
+- [ ] `FirestoreAuctionService`: createAuction, watchAuctions, watchAuction, watchAuctionsBySeller, update/cancel/delete — _đã code (19/12), thêm nút Xóa phiên + test tự động (23/12), chờ chạy thử với Firebase thật_
 - [ ] `ImageHelper.pickAndCompressToBase64` (image_picker + flutter_image_compress, < 300KB) — _đã code (19/12)_
 - [ ] Màn hình Đăng sản phẩm: form + chọn ảnh/URL + chọn thời gian kết thúc; sửa/hủy phiên khi chưa có bid — _đã code (19/12)_
 - [ ] Màn hình Danh sách (StreamBuilder, card sản phẩm, chip danh mục) — _đã code (19/12)_
-- [ ] Màn hình Tìm kiếm/lọc/sắp xếp (`AuctionFilter`) — _đã code (19/12)_
+- [ ] Màn hình Tìm kiếm/lọc/sắp xếp (`AuctionFilter`) — _đã code (19/12), thêm lọc theo khoảng giá (23/12)_
 - [ ] Màn hình Chi tiết: thông tin sản phẩm realtime, ghép các widget bidding của Dương (`AuctionBiddingSection`) — _đã ghép bidding (22/12), chờ chạy thử với Firebase thật_
 - [ ] Widget card sản phẩm dùng chung (`features/auction/widgets/auction_card.dart`: `AuctionCard`, `AuctionGrid`) — _đã code (19/12)_
 - [ ] Script dữ liệu mẫu `tools/seed_auctions.dart` — _đã code (19/12), chờ chạy với Firebase thật_

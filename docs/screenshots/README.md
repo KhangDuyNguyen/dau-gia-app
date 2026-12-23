@@ -4,6 +4,18 @@ Chụp trên máy ảo Android (nút chụp ở thanh công cụ máy ảo, ho�
 `adb exec-out screencap -p > docs\screenshots\<ten>.png`). Đặt đúng tên dưới đây để
 bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 
+## Module auction (Đạt)
+
+| Tên file | Màn hình cần chụp |
+|---|---|
+| `auction_01_dang_san_pham.png` | Form Đăng sản phẩm đã điền, có ảnh |
+| `auction_02_bao_loi.png` | Form bỏ trống sau khi bấm Đăng, hiện lỗi đỏ |
+| `auction_03_danh_sach.png` | Tab Đấu giá: lưới thẻ + chip danh mục |
+| `auction_04_tim_kiem.png` | Tìm "dong ho", có kết quả |
+| `auction_05_khoang_gia.png` | Hộp thoại Khoảng giá đã nhập Từ/Đến |
+| `auction_06_chi_tiet.png` | Chi tiết phiên, có giá và phần đặt giá |
+| `auction_07_menu_chu_phien.png` | Menu ⋮ của chủ phiên: Sửa / Hủy / Xóa |
+
 ## Module profile (Hoàng)
 
 | Tên file | Màn hình cần chụp |
