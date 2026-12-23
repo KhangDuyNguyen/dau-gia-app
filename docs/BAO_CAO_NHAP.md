@@ -24,7 +24,7 @@
 | STT | Họ tên | MSSV | Vai trò / module |
 |---|---|---|---|
 | 1 | Nguyễn Duy Khang | [...] | Trưởng nhóm — auth |
-| 2 | [Đạt — họ tên đầy đủ] | [...] | auction |
+| 2 | Nguyễn Hữu Đạt | [...] | auction |
 | 3 | [Dương — họ tên đầy đủ] | [...] | bidding |
 | 4 | Trần Huy Hoàng | [...] | profile |
 
@@ -66,10 +66,10 @@ TP. Hồ Chí Minh, tháng 12/2026
 | 3 | auth | Đăng nhập SĐT + OTP | Khang | [...] |
 | 4 | auth | Đăng nhập / đăng xuất / ghi nhớ đăng nhập | Khang | [...] |
 | 5 | auth | Quên mật khẩu | Khang | [...] |
-| 6 | auction | Đăng sản phẩm đấu giá | Đạt | [...] |
-| 7 | auction | Danh sách phiên (realtime) | Đạt | [...] |
-| 8 | auction | Tìm kiếm, lọc, sắp xếp | Đạt | [...] |
-| 9 | auction | Chi tiết sản phẩm | Đạt | [...] |
+| 6 | auction | Đăng sản phẩm đấu giá | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 7 | auction | Danh sách phiên (realtime) | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 8 | auction | Tìm kiếm, lọc, sắp xếp | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 9 | auction | Chi tiết sản phẩm | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
 | 10 | bidding | Đặt giá (transaction) | Dương | [...] |
 | 11 | bidding | Cập nhật giá realtime nhiều máy | Dương | [...] |
 | 12 | bidding | Đồng hồ đếm ngược | Dương | [...] |
@@ -85,9 +85,59 @@ TP. Hồ Chí Minh, tháng 12/2026
 
 ### 2.2. Minh họa chức năng
 
-#### 2.2.1 – 2.2.14. Module auth, auction, bidding
+#### 2.2.1 – 2.2.5. Module auth
 
-[Khang, Đạt, Dương điền theo cùng mẫu: ảnh → Cách thao tác → Kết quả.]
+[Khang điền theo cùng mẫu: ảnh → Cách thao tác → Kết quả.]
+
+#### 2.2.6. Đăng sản phẩm đấu giá
+
+![Form đăng sản phẩm](screenshots/auction_01_dang_san_pham.png)
+![Báo lỗi nhập liệu](screenshots/auction_02_bao_loi.png)
+
+- **Cách thao tác:** ở tab Đấu giá bấm **Đăng sản phẩm** → chọn ảnh (**Thư viện**,
+  **Chụp ảnh** hoặc **Dán URL**, có thể bỏ trống) → nhập tên, mô tả, danh mục, giá khởi
+  điểm, bước giá → chọn thời gian kết thúc (chip **+1 giờ** … **+7 ngày** hoặc tự chọn
+  ngày giờ) → **Đăng sản phẩm**.
+- **Kết quả:** ảnh được nén dưới 300KB và lưu base64 cùng phiên; app báo "Đã đăng sản phẩm
+  đấu giá" rồi mở màn chi tiết. Nhập thiếu hoặc sai (bước giá lớn hơn giá khởi điểm, thời
+  gian kết thúc dưới 5 phút hoặc quá 30 ngày...) thì báo lỗi và không lưu.
+
+#### 2.2.7. Danh sách phiên đấu giá
+
+![Danh sách phiên](screenshots/auction_03_danh_sach.png)
+
+- **Cách thao tác:** đăng nhập, mở tab **Đấu giá**; bấm chip danh mục để lọc nhanh, bấm
+  biểu tượng sắp xếp để đổi thứ tự.
+- **Kết quả:** lưới thẻ các phiên đang diễn ra, mỗi thẻ có ảnh, tên, giá hiện tại, thời gian
+  còn lại và số lượt đặt. Danh sách tự cập nhật khi có phiên mới hoặc có người đặt giá;
+  phiên hết giờ tự rời khỏi danh sách.
+
+#### 2.2.8. Tìm kiếm, lọc, sắp xếp
+
+![Tìm kiếm](screenshots/auction_04_tim_kiem.png)
+![Lọc theo khoảng giá](screenshots/auction_05_khoang_gia.png)
+
+- **Cách thao tác:** ở tab Đấu giá bấm biểu tượng kính lúp → gõ tên sản phẩm → chọn trạng
+  thái, danh mục, khoảng giá (**Từ** / **Đến**, bỏ trống nếu không giới hạn), kiểu sắp xếp
+  trên thanh lọc cuộn ngang → **Xóa lọc** để đặt lại.
+- **Kết quả:** gõ không dấu vẫn tìm được ("dong ho" ra "Đồng hồ cổ"). Các điều kiện kết hợp
+  được với nhau, màn hình ghi số phiên tìm thấy. Giá "từ" lớn hơn "đến" thì báo lỗi.
+
+#### 2.2.9. Chi tiết sản phẩm; sửa, hủy, xóa phiên
+
+![Chi tiết phiên](screenshots/auction_06_chi_tiet.png)
+![Menu của chủ phiên](screenshots/auction_07_menu_chu_phien.png)
+
+- **Cách thao tác:** bấm một thẻ sản phẩm để mở chi tiết, bấm ảnh để xem lớn. Chủ phiên bấm
+  menu **⋮** → **Sửa phiên**, **Hủy phiên** hoặc **Xóa phiên**.
+- **Kết quả:** hiện ảnh, trạng thái, danh mục, giá, người bán, thời gian, mô tả và phần đặt
+  giá, tất cả tự cập nhật. Hủy giữ lại phiên ở trạng thái "Đã hủy", còn xóa thì bỏ hẳn. Cả ba
+  thao tác chỉ dùng được khi chưa có ai đặt giá; app kiểm tra trong transaction và
+  `firestore.rules` chặn thêm một lớp.
+
+#### 2.2.10 – 2.2.14. Module bidding
+
+[Dương điền theo cùng mẫu: ảnh → Cách thao tác → Kết quả.]
 
 #### 2.2.15. Xem hồ sơ người dùng
 

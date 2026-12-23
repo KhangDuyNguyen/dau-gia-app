@@ -85,6 +85,42 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
     );
   }
 
+  Future<void> _confirmDelete(AuctionModel a) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa phiên đấu giá?'),
+        content: Text(
+          'Phiên "${a.title}" sẽ bị xóa hẳn khỏi hệ thống. Không thể hoàn tác.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Không'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Xóa phiên'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final provider = context.read<AuctionProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final done = await provider.deleteAuction(a.id);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          done
+              ? 'Đã xóa phiên đấu giá'
+              : provider.errorMessage ?? 'Không xóa được phiên',
+        ),
+      ),
+    );
+    if (done && mounted) Navigator.of(context).maybePop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = context.select<AuthProvider, String?>((p) => p.user?.uid);
@@ -112,33 +148,46 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
         }
 
         final canModify = a != null && a.canOwnerModify(uid, DateTime.now());
+        // Xóa được cả phiên đã hủy/hết giờ, miễn là chưa ai đặt giá (giống rules).
+        final canDelete = a != null && a.sellerId == uid && !a.hasBids;
         return Scaffold(
           appBar: AppBar(
             title: const Text('Chi tiết đấu giá'),
             actions: [
               if (a != null) FavoriteButton(auction: a),
-              if (canModify)
+              if (canDelete)
                 PopupMenuButton<String>(
                   onSelected: (v) {
                     if (v == 'edit') {
                       context.push(AppRoutes.editAuctionPath(a.id));
                     } else if (v == 'cancel') {
                       _confirmCancel(a);
+                    } else if (v == 'delete') {
+                      _confirmDelete(a);
                     }
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: ListTile(
-                        leading: Icon(Icons.edit_outlined),
-                        title: Text('Sửa phiên'),
+                  itemBuilder: (_) => [
+                    if (canModify) ...const [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: ListTile(
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('Sửa phiên'),
+                        ),
                       ),
-                    ),
-                    PopupMenuItem(
-                      value: 'cancel',
+                      PopupMenuItem(
+                        value: 'cancel',
+                        child: ListTile(
+                          leading: Icon(Icons.cancel_outlined),
+                          title: Text('Hủy phiên'),
+                        ),
+                      ),
+                    ],
+                    const PopupMenuItem(
+                      value: 'delete',
                       child: ListTile(
-                        leading: Icon(Icons.cancel_outlined),
-                        title: Text('Hủy phiên'),
+                        leading: Icon(Icons.delete_outline),
+                        title: Text('Xóa phiên'),
                       ),
                     ),
                   ],
@@ -206,9 +255,9 @@ class _DetailBody extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(
               a.hasBids
-                  ? 'Phiên đã có người đặt giá nên không thể sửa/hủy.'
-                  : 'Bạn có thể sửa hoặc hủy phiên (menu ⋮) khi chưa có ai '
-                        'đặt giá.',
+                  ? 'Phiên đã có người đặt giá nên không thể sửa/hủy/xóa.'
+                  : 'Bạn có thể sửa, hủy hoặc xóa phiên (menu ⋮) khi chưa '
+                        'có ai đặt giá.',
               style: theme.textTheme.bodySmall,
             ),
           ),

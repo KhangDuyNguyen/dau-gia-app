@@ -4,14 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../models/auction_model.dart';
 import '../../../providers/auction_provider.dart';
 import '../../../services/auction_service.dart';
+import '../auction_validators.dart';
 import '../widgets/auction_card.dart';
 
 /// Tìm kiếm theo tên (không phân biệt hoa thường/dấu), lọc theo danh mục,
-/// trạng thái và sắp xếp. Bộ lọc giữ trong AuctionProvider.filter.
+/// trạng thái, khoảng giá và sắp xếp. Bộ lọc giữ trong AuctionProvider.filter.
 class AuctionSearchScreen extends StatefulWidget {
   const AuctionSearchScreen({super.key});
 
@@ -60,6 +62,33 @@ class _AuctionSearchScreenState extends State<AuctionSearchScreen> {
       _update(_provider.filter.copyWith(keyword: value));
     });
     setState(() {}); // hiện/ẩn nút xóa
+  }
+
+  Future<void> _pickPriceRange() async {
+    final range = await showDialog<_PriceRange>(
+      context: context,
+      builder: (_) => _PriceRangeDialog(
+        initial: (min: _provider.filter.minPrice, max: _provider.filter.maxPrice),
+      ),
+    );
+    if (range == null || !mounted) return;
+    _update(
+      _provider.filter.copyWith(
+        minPrice: range.min,
+        maxPrice: range.max,
+        clearMinPrice: range.min == null,
+        clearMaxPrice: range.max == null,
+      ),
+    );
+  }
+
+  static String _priceLabel(int? min, int? max) {
+    if (min != null && max != null) {
+      return '${Formatters.currency(min)} – ${Formatters.currency(max)}';
+    }
+    if (min != null) return 'Từ ${Formatters.currency(min)}';
+    if (max != null) return 'Đến ${Formatters.currency(max)}';
+    return 'Mọi mức giá';
   }
 
   void _reset() {
@@ -136,6 +165,18 @@ class _AuctionSearchScreenState extends State<AuctionSearchScreen> {
                         : filter.copyWith(category: c),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.payments_outlined, size: 18),
+                    label: Text(_priceLabel(filter.minPrice, filter.maxPrice)),
+                    backgroundColor:
+                        filter.minPrice != null || filter.maxPrice != null
+                        ? Theme.of(context).colorScheme.secondaryContainer
+                        : null,
+                    onPressed: _pickPriceRange,
+                  ),
+                ),
                 _MenuChip<AuctionSort>(
                   icon: Icons.sort,
                   label: filter.sort.label,
@@ -194,6 +235,84 @@ class _AuctionSearchScreenState extends State<AuctionSearchScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+typedef _PriceRange = ({int? min, int? max});
+
+/// Hộp thoại nhập khoảng giá; ô bỏ trống = không giới hạn. Trả về null nếu
+/// người dùng đóng mà không áp dụng.
+class _PriceRangeDialog extends StatefulWidget {
+  const _PriceRangeDialog({required this.initial});
+
+  final _PriceRange initial;
+
+  @override
+  State<_PriceRangeDialog> createState() => _PriceRangeDialogState();
+}
+
+class _PriceRangeDialogState extends State<_PriceRangeDialog> {
+  late final _min = TextEditingController(text: widget.initial.min?.toString());
+  late final _max = TextEditingController(text: widget.initial.max?.toString());
+  String? _error;
+
+  @override
+  void dispose() {
+    _min.dispose();
+    _max.dispose();
+    super.dispose();
+  }
+
+  void _apply() {
+    final error = AuctionValidators.priceRange(_min.text, _max.text);
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    Navigator.pop<_PriceRange>(context, (
+      min: AuctionValidators.parseMoney(_min.text),
+      max: AuctionValidators.parseMoney(_max.text),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Khoảng giá'),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _min,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(labelText: 'Từ (₫)'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _max,
+            keyboardType: TextInputType.number,
+            onSubmitted: (_) => _apply(),
+            decoration: InputDecoration(
+              labelText: 'Đến (₫)',
+              helperText: 'Bỏ trống nếu không giới hạn',
+              errorText: _error,
+              errorMaxLines: 2,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () =>
+              Navigator.pop<_PriceRange>(context, (min: null, max: null)),
+          child: const Text('Mọi mức giá'),
+        ),
+        FilledButton(onPressed: _apply, child: const Text('Áp dụng')),
+      ],
     );
   }
 }
