@@ -62,8 +62,13 @@ class _MyBidsScreenState extends State<MyBidsScreen> {
             padding: const EdgeInsets.only(bottom: 32),
             itemCount: items.length,
             separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) =>
-                _MyBidTile(summary: items[i], uid: _uid!),
+            // key theo mã phiên: danh sách đổi thứ tự khi có lượt đặt mới, thiếu
+            // key thì dòng ở vị trí cũ vẫn theo dõi phiên cũ (sai tên, sai nhãn).
+            itemBuilder: (context, i) => _MyBidTile(
+              key: ValueKey(items[i].auctionId),
+              summary: items[i],
+              uid: _uid!,
+            ),
           );
         },
       ),
@@ -73,7 +78,7 @@ class _MyBidsScreenState extends State<MyBidsScreen> {
 
 /// Một dòng: theo dõi phiên realtime để trạng thái đổi ngay khi bị vượt giá.
 class _MyBidTile extends StatefulWidget {
-  const _MyBidTile({required this.summary, required this.uid});
+  const _MyBidTile({super.key, required this.summary, required this.uid});
 
   final MyBidSummary summary;
   final String uid;
