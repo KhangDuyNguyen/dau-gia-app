@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dau_gia_app/core/constants/app_constants.dart';
+import 'package:dau_gia_app/core/routes/app_router.dart';
 import 'package:dau_gia_app/core/theme/app_theme.dart';
 import 'package:dau_gia_app/features/profile/services/my_bids_service.dart';
 import 'package:dau_gia_app/models/auction_model.dart';
@@ -25,6 +26,9 @@ import 'fake_auth.dart';
 /// chỉ thay Firestore bằng bản trong bộ nhớ [db] và đăng nhập sẵn [user].
 /// Hai TestPhone dùng chung [db] giống hai máy cùng kết nối một project.
 ///
+/// Có [home] thì mở thẳng màn hình đó. Không có thì chạy cả app với router
+/// thật, bắt đầu từ màn chờ.
+///
 /// Lưu ý: Firestore giả không chạy firestore.rules và không giả lập tranh chấp
 /// giữa hai transaction; hai việc đó phải thử với Firebase thật.
 class TestPhone extends StatefulWidget {
@@ -32,16 +36,20 @@ class TestPhone extends StatefulWidget {
     super.key,
     required this.db,
     required this.prefs,
-    required this.user,
-    required this.home,
+    this.user,
+    this.home,
+    this.auth,
     this.bidService,
     this.dark = false,
   });
 
   final FirebaseFirestore db;
   final SharedPreferences prefs;
-  final FakeUser user;
-  final Widget home;
+  final FakeUser? user;
+  final Widget? home;
+
+  /// Truyền vào khi test cần điều khiển việc đăng nhập.
+  final FakeAuthService? auth;
   final BidService? bidService;
   final bool dark;
 
@@ -50,8 +58,9 @@ class TestPhone extends StatefulWidget {
 }
 
 class _TestPhoneState extends State<TestPhone> {
-  final _auth = FakeAuthService();
+  late final _auth = widget.auth ?? FakeAuthService();
   late final _authProvider = AuthProvider(_auth, widget.prefs);
+  late final _router = AppRouter.create(_authProvider);
 
   @override
   void initState() {
@@ -64,7 +73,9 @@ class _TestPhoneState extends State<TestPhone> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<UserService>(create: (_) => FirestoreUserService(db: widget.db)),
+        Provider<UserService>(
+          create: (_) => FirestoreUserService(db: widget.db),
+        ),
         Provider<AuctionService>(
           create: (_) => FirestoreAuctionService(db: widget.db),
         ),
@@ -80,15 +91,25 @@ class _TestPhoneState extends State<TestPhone> {
             widget.bidService ?? FirestoreBidService(db: widget.db),
           ),
         ),
-        ChangeNotifierProvider(create: (_) => FavoritesProvider(_FakeLocalDb())),
+        ChangeNotifierProvider(
+          create: (_) => FavoritesProvider(_FakeLocalDb()),
+        ),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: widget.dark ? AppTheme.dark : AppTheme.light,
-        home: widget.home,
-      ),
+      child: widget.home == null
+          ? MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              theme: _theme,
+              routerConfig: _router,
+            )
+          : MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: _theme,
+              home: widget.home,
+            ),
     );
   }
+
+  ThemeData get _theme => widget.dark ? AppTheme.dark : AppTheme.light;
 }
 
 class _FakeLocalDb implements LocalDbService {
