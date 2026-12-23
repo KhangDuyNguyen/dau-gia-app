@@ -1,0 +1,193 @@
+# BẢN NHÁP BÁO CÁO ĐỒ ÁN
+
+> Bản nháp do Hoàng soạn, phần module profile đã viết đủ; phần của các module khác
+> để khung cho từng bạn điền. Những chỗ `[...]` là thông tin cần điền.
+> Ảnh lấy từ `docs/screenshots/` (danh sách tên file ở `docs/screenshots/README.md`).
+
+---
+
+## TRANG BÌA
+
+**TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP.HCM (HUTECH)**
+**KHOA [...]**
+
+**ĐỒ ÁN MÔN HỌC: LẬP TRÌNH TRÊN THIẾT BỊ DI ĐỘNG (CMP177)**
+
+**ĐỀ TÀI: ỨNG DỤNG ĐẤU GIÁ TRỰC TUYẾN**
+
+| | |
+|---|---|
+| Giảng viên hướng dẫn | [...] |
+| Lớp | [...] |
+| Nhóm | [...] |
+
+| STT | Họ tên | MSSV | Vai trò / module |
+|---|---|---|---|
+| 1 | Nguyễn Duy Khang | [...] | Trưởng nhóm — auth |
+| 2 | [Đạt — họ tên đầy đủ] | [...] | auction |
+| 3 | [Dương — họ tên đầy đủ] | [...] | bidding |
+| 4 | Trần Huy Hoàng | [...] | profile |
+
+TP. Hồ Chí Minh, tháng 12/2026
+
+---
+
+## 2. NỘI DUNG
+
+### 2.1. Tổng hợp công nghệ, mã nguồn và chức năng
+
+**Mã nguồn:** https://github.com/KhangDuyNguyen/dau-gia-app
+
+**Công nghệ sử dụng**
+
+| Thành phần | Công nghệ | Dùng để |
+|---|---|---|
+| Ngôn ngữ / giao diện | Flutter, Dart | Xây dựng app Android |
+| Quản lý trạng thái | provider | Chia sẻ trạng thái đăng nhập, yêu thích, cài đặt |
+| Điều hướng | go_router | Chuyển màn hình theo đường dẫn, truyền id phiên |
+| Xác thực | Firebase Authentication | Đăng ký/đăng nhập email, OTP SĐT, quên/đổi mật khẩu |
+| Cơ sở dữ liệu | Cloud Firestore | Người dùng, phiên đấu giá, lượt đặt giá |
+| Thời gian thực | Firestore `snapshots()` | Giá, lịch sử giá, hồ sơ tự cập nhật |
+| Chống đặt giá trùng | Firestore transaction + rules | Hai người đặt cùng lúc chỉ một người thắng |
+| Ảnh | image_picker, flutter_image_compress | Chọn/chụp ảnh, nén, lưu base64 |
+| Lưu cục bộ | shared_preferences | Giao diện sáng/tối, email gần nhất |
+| Lưu cục bộ | sqflite | Yêu thích, xem gần đây |
+| Định dạng | intl | Tiền VND, ngày giờ |
+| Kiểm thử | flutter_test, sqflite_common_ffi | Test tự động |
+
+**Bảng chức năng**
+
+> Cập nhật lại cột Trạng thái theo README ngay trước khi nộp.
+
+| STT | Module | Chức năng | Người làm | Trạng thái |
+|---|---|---|---|---|
+| 1 | auth | Đăng ký bằng email | Khang | [...] |
+| 2 | auth | Xác thực email qua link | Khang | [...] |
+| 3 | auth | Đăng nhập SĐT + OTP | Khang | [...] |
+| 4 | auth | Đăng nhập / đăng xuất / ghi nhớ đăng nhập | Khang | [...] |
+| 5 | auth | Quên mật khẩu | Khang | [...] |
+| 6 | auction | Đăng sản phẩm đấu giá | Đạt | [...] |
+| 7 | auction | Danh sách phiên (realtime) | Đạt | [...] |
+| 8 | auction | Tìm kiếm, lọc, sắp xếp | Đạt | [...] |
+| 9 | auction | Chi tiết sản phẩm | Đạt | [...] |
+| 10 | bidding | Đặt giá (transaction) | Dương | [...] |
+| 11 | bidding | Cập nhật giá realtime nhiều máy | Dương | [...] |
+| 12 | bidding | Đồng hồ đếm ngược | Dương | [...] |
+| 13 | bidding | Lịch sử đặt giá của phiên | Dương | [...] |
+| 14 | bidding | Kết thúc phiên, xác định người thắng | Dương | [...] |
+| 15 | profile | Xem hồ sơ người dùng | Hoàng | Đã code, chưa chạy với Firebase thật |
+| 16 | profile | Sửa hồ sơ, đổi ảnh đại diện | Hoàng | Đã code, chưa chạy với Firebase thật |
+| 17 | profile | Đổi mật khẩu | Hoàng | Đã code, chưa chạy với Firebase thật |
+| 18 | profile | Phiên đấu giá của tôi | Hoàng | Đã code, chưa chạy với Firebase thật |
+| 19 | profile | Lịch sử đặt giá của tôi | Hoàng | Đã code, cần index và module bidding |
+| 20 | profile | Yêu thích, xem gần đây (sqflite), nút tim | Hoàng | Đã code, test CRUD tự động qua |
+| 21 | profile | Cài đặt sáng/tối, đăng xuất | Hoàng | Đã code, chưa chạy trên máy ảo |
+
+### 2.2. Minh họa chức năng
+
+#### 2.2.1 – 2.2.14. Module auth, auction, bidding
+
+[Khang, Đạt, Dương điền theo cùng mẫu: ảnh → Cách thao tác → Kết quả.]
+
+#### 2.2.15. Xem hồ sơ người dùng
+
+![Tab Hồ sơ](screenshots/profile_01_ho_so.png)
+
+- **Cách thao tác:** đăng nhập, chọn tab **Hồ sơ** ở thanh dưới.
+- **Kết quả:** hiện ảnh đại diện, họ tên, email, số điện thoại, địa chỉ của tài khoản.
+  Khi hồ sơ được sửa (trên máy này hoặc máy khác), màn hình tự cập nhật không cần tải lại.
+
+#### 2.2.16. Sửa hồ sơ, đổi ảnh đại diện
+
+![Sửa hồ sơ](screenshots/profile_02_sua_ho_so.png)
+![Chọn ảnh](screenshots/profile_03_chon_anh.png)
+
+- **Cách thao tác:** ở tab Hồ sơ bấm **Sửa hồ sơ** → sửa họ tên, số điện thoại, địa chỉ →
+  bấm biểu tượng máy ảnh trên ảnh đại diện → chọn **Chọn từ thư viện**, **Chụp ảnh**,
+  **Nhập đường dẫn ảnh** hoặc **Xóa ảnh đại diện** → bấm **Lưu thay đổi**.
+- **Kết quả:** ảnh được nén dưới 100KB rồi lưu cùng hồ sơ; app báo "Đã lưu hồ sơ" và quay
+  về tab Hồ sơ với thông tin mới. Nhập sai (tên quá ngắn, SĐT sai định dạng, URL không
+  phải http/https) thì ô nhập báo lỗi đỏ và không lưu.
+
+#### 2.2.17. Đổi mật khẩu
+
+![Đổi mật khẩu](screenshots/profile_04_doi_mat_khau.png)
+
+- **Cách thao tác:** Hồ sơ → **Đổi mật khẩu** → nhập mật khẩu hiện tại, mật khẩu mới
+  (ít nhất 8 ký tự), nhập lại mật khẩu mới → **Đổi mật khẩu**.
+- **Kết quả:** đúng mật khẩu cũ thì báo "Đã đổi mật khẩu", lần đăng nhập sau dùng mật khẩu
+  mới. Sai mật khẩu cũ thì báo "Mật khẩu hiện tại không đúng." Tài khoản đăng nhập bằng
+  OTP không có mật khẩu nên màn hình chỉ hiện thông báo.
+
+#### 2.2.18. Phiên đấu giá của tôi
+
+![Phiên đấu giá của tôi](screenshots/profile_05_phien_cua_toi.png)
+
+- **Cách thao tác:** Hồ sơ → **Phiên đấu giá của tôi**; bấm các chip **Tất cả / Đang diễn
+  ra / Đã kết thúc / Đã hủy** để lọc; bấm một phiên để mở chi tiết; nút **Đăng sản phẩm**
+  để tạo phiên mới.
+- **Kết quả:** danh sách các phiên mình đăng, mới nhất trước, mỗi phiên có giá hiện tại,
+  số lượt đặt, người đang dẫn đầu hoặc người thắng, giờ kết thúc. Có người đặt giá thì
+  danh sách đổi ngay.
+
+#### 2.2.19. Lịch sử đặt giá của tôi
+
+![Lịch sử đặt giá](screenshots/profile_06_lich_su_dat_gia.png)
+![Lịch sử sau khi kết thúc](screenshots/profile_07_lich_su_ket_thuc.png)
+
+- **Cách thao tác:** đặt giá ở vài phiên → Hồ sơ → **Lịch sử đặt giá của tôi**.
+- **Kết quả:** mỗi phiên đã tham gia hiện giá cao nhất mình đặt, số lần đặt, giá hiện tại
+  và nhãn trạng thái: **Đang dẫn đầu** (xanh), **Bị vượt giá** (cam), **Thắng** (vàng),
+  **Thua** hoặc **Phiên đã hủy** (xám). Khi người khác đặt giá cao hơn, nhãn đổi từ
+  "Đang dẫn đầu" sang "Bị vượt giá" ngay. [Thử bằng 2 máy ảo, ghi kết quả vào đây.]
+
+#### 2.2.20. Yêu thích, xem gần đây
+
+![Nút tim](screenshots/profile_08_nut_tim.png)
+![Yêu thích](screenshots/profile_09_yeu_thich.png)
+![Xem gần đây](screenshots/profile_10_xem_gan_day.png)
+
+- **Cách thao tác:** ở trang chủ bấm nút tim trên thẻ sản phẩm (hoặc trên màn chi tiết).
+  Mở tab **Yêu thích**: tab con **Yêu thích** và **Xem gần đây**. Vuốt sang trái để xóa
+  một dòng, bấm **Hoàn tác** để lấy lại; menu ⋮ để xóa hết.
+- **Kết quả:** tim chuyển đỏ và phiên xuất hiện trong Yêu thích; mỗi lần mở chi tiết
+  phiên, phiên đó lên đầu danh sách Xem gần đây (giữ tối đa 50 phiên) và giá trong mục
+  Yêu thích được cập nhật. Dữ liệu lưu trong máy bằng sqflite nên tắt app mở lại vẫn còn.
+
+#### 2.2.21. Cài đặt giao diện, đăng xuất
+
+![Giao diện sáng](screenshots/profile_11_cai_dat_sang.png)
+![Giao diện tối](screenshots/profile_12_cai_dat_toi.png)
+![Đăng xuất](screenshots/profile_13_dang_xuat.png)
+
+- **Cách thao tác:** Hồ sơ → biểu tượng bánh răng (**Cài đặt**) → chọn **Theo hệ thống /
+  Sáng / Tối**; bấm **Đăng xuất** → **Đăng xuất** trong hộp thoại.
+- **Kết quả:** giao diện đổi ngay và giữ nguyên khi mở lại app (lưu bằng
+  shared_preferences). Đăng xuất đưa về màn hình đăng nhập.
+
+---
+
+## 3. KẾT LUẬN
+
+### 3.1. Đã làm được
+
+- [Mỗi bạn bổ sung phần module của mình.]
+- Module profile: xem/sửa hồ sơ realtime với ảnh đại diện nén nhỏ, đổi mật khẩu, theo dõi
+  các phiên mình đăng và các phiên mình đã đặt giá kèm trạng thái, yêu thích và xem gần
+  đây lưu cục bộ bằng sqflite, cài đặt sáng/tối, đăng xuất. Có test tự động cho phần lưu
+  cục bộ, cách tính trạng thái đặt giá và kiểm tra dữ liệu nhập.
+
+### 3.2. Còn hạn chế
+
+- [Cập nhật theo kết quả chạy thử thật.]
+- Ảnh lưu base64 trong Firestore nên phải nén nhỏ, chất lượng ảnh bị giảm.
+- Yêu thích và xem gần đây chỉ lưu trên một máy, đổi điện thoại thì mất.
+- Lịch sử đặt giá của tôi cần tạo thêm index trên Firestore.
+- Không có Cloud Functions nên phiên chỉ được đóng khi có người mở app sau giờ kết thúc.
+
+### 3.3. Hướng phát triển
+
+- Thông báo đẩy (FCM) khi bị vượt giá hoặc khi thắng phiên.
+- Đồng bộ danh sách yêu thích lên Firestore để dùng trên nhiều máy.
+- Dùng Firebase Storage cho ảnh chất lượng cao.
+- Thanh toán và đánh giá người bán sau khi phiên kết thúc.

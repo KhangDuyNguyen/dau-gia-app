@@ -9,7 +9,9 @@ import '../../../core/widgets/common_widgets.dart';
 import '../../../models/auction_model.dart';
 import '../../../providers/auction_provider.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/favorites_provider.dart';
 import '../../bidding/widgets/bid_history_list.dart';
+import '../../profile/widgets/favorite_button.dart';
 import '../../bidding/widgets/bid_panel.dart';
 import '../../bidding/widgets/countdown_timer.dart';
 import '../widgets/auction_info_widgets.dart';
@@ -28,6 +30,18 @@ class AuctionDetailScreen extends StatefulWidget {
 
 class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
   late final Stream<AuctionModel?> _stream;
+
+  /// Đã ghi vào "Xem gần đây" (module profile — Hoàng) chưa.
+  bool _recordedView = false;
+
+  void _recordViewOnce(AuctionModel a) {
+    if (_recordedView) return;
+    _recordedView = true;
+    final favorites = context.read<FavoritesProvider>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      favorites.recordView(a).catchError((_) {});
+    });
+  }
 
   @override
   void initState() {
@@ -94,6 +108,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           );
         } else {
           body = _DetailBody(auction: a, isOwner: a.sellerId == uid);
+          _recordViewOnce(a);
         }
 
         final canModify = a != null && a.canOwnerModify(uid, DateTime.now());
@@ -101,6 +116,7 @@ class _AuctionDetailScreenState extends State<AuctionDetailScreen> {
           appBar: AppBar(
             title: const Text('Chi tiết đấu giá'),
             actions: [
+              if (a != null) FavoriteButton(auction: a),
               if (canModify)
                 PopupMenuButton<String>(
                   onSelected: (v) {
@@ -274,6 +290,7 @@ class _PriceBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = auction;
     final theme = Theme.of(context);
+    final ended = a.effectiveStatusAt(DateTime.now()) == AuctionStatus.ended;
     Widget cell(String label, String value) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +315,7 @@ class _PriceBox extends StatelessWidget {
             PriceText(a.currentPrice, fontSize: 26),
             if (a.highestBidderName != null && a.highestBidderName!.isNotEmpty)
               Text(
-                'Dẫn đầu: ${a.highestBidderName}',
+                '${ended ? 'Người thắng' : 'Dẫn đầu'}: ${a.highestBidderName}',
                 style: theme.textTheme.bodySmall,
               ),
             const SizedBox(height: 10),
@@ -338,8 +355,8 @@ class AuctionBiddingSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CountdownTimer(endTime: auction.endTime),
-        BidPanel(auctionId: auction.id),
+        CountdownTimer(auction: auction),
+        BidPanel(auction: auction),
         BidHistoryList(auctionId: auction.id),
       ],
     );

@@ -13,21 +13,36 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError('App chỉ hỗ trợ Android.');
+      throw UnsupportedError('App chỉ hỗ trợ Android và iOS.');
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
+      case TargetPlatform.iOS:
+        return ios;
       default:
-        throw UnsupportedError('App chỉ hỗ trợ Android.');
+        throw UnsupportedError(
+            'DefaultFirebaseOptions chưa được cấu hình cho platform này.');
     }
   }
 
+  // Config cho Android - Lấy từ google-services.json
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'YOUR_ANDROID_API_KEY',
     appId: '1:000000000000:android:0000000000000000000000',
     messagingSenderId: '000000000000',
     projectId: 'your-project-id',
     storageBucket: 'your-project-id.firebasestorage.app',
+  );
+
+  // Config cho iOS - Lấy từ GoogleService-Info.plist
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'YOUR_IOS_API_KEY',
+    appId: '1:000000000000:ios:0000000000000000000000',
+    messagingSenderId: '000000000000',
+    projectId: 'your-project-id',
+    storageBucket: 'your-project-id.firebasestorage.app',
+    iosClientId: 'YOUR_IOS_CLIENT_ID.apps.googleusercontent.com',
+    iosBundleId: 'com.hutech.dauGiaApp',
   );
 }

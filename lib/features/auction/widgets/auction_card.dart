@@ -5,6 +5,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../models/auction_model.dart';
+import '../../profile/widgets/favorite_button.dart';
 import 'auction_info_widgets.dart';
 
 /// Thẻ sản phẩm dùng chung: ảnh, tên, giá hiện tại, thời gian còn lại.
@@ -54,6 +55,12 @@ class AuctionCard extends StatelessWidget {
                       top: 6,
                       child: AuctionStatusChip(status: status),
                     ),
+                  // Nút tim yêu thích (module profile — Hoàng).
+                  Positioned(
+                    right: 6,
+                    bottom: 6,
+                    child: FavoriteButton(auction: auction, onImage: true),
+                  ),
                 ],
               ),
             ),

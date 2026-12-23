@@ -58,3 +58,6 @@ firebase.json
 *.keystore
 *.jks
 key.properties
+
+# Kiro IDE system files
+.kiro/
