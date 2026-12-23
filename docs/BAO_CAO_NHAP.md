@@ -42,7 +42,7 @@ TP. Hồ Chí Minh, tháng 12/2026
 
 | Thành phần | Công nghệ | Dùng để |
 |---|---|---|
-| Ngôn ngữ / giao diện | Flutter, Dart | Xây dựng app Android |
+| Ngôn ngữ / giao diện | Flutter, Dart | Xây dựng app Android và iOS |
 | Quản lý trạng thái | provider | Chia sẻ trạng thái đăng nhập, yêu thích, cài đặt |
 | Điều hướng | go_router | Chuyển màn hình theo đường dẫn, truyền id phiên |
 | Xác thực | Firebase Authentication | Đăng ký/đăng nhập email, OTP SĐT, quên/đổi mật khẩu |
@@ -53,7 +53,7 @@ TP. Hồ Chí Minh, tháng 12/2026
 | Lưu cục bộ | shared_preferences | Giao diện sáng/tối, email gần nhất |
 | Lưu cục bộ | sqflite | Yêu thích, xem gần đây |
 | Định dạng | intl | Tiền VND, ngày giờ |
-| Kiểm thử | flutter_test, sqflite_common_ffi | Test tự động |
+| Kiểm thử | flutter_test, fake_cloud_firestore, sqflite_common_ffi | Test tự động |
 
 **Bảng chức năng**
 
@@ -61,11 +61,11 @@ TP. Hồ Chí Minh, tháng 12/2026
 
 | STT | Module | Chức năng | Người làm | Trạng thái |
 |---|---|---|---|---|
-| 1 | auth | Đăng ký bằng email | Khang | [...] |
-| 2 | auth | Xác thực email qua link | Khang | [...] |
-| 3 | auth | Đăng nhập SĐT + OTP | Khang | [...] |
-| 4 | auth | Đăng nhập / đăng xuất / ghi nhớ đăng nhập | Khang | [...] |
-| 5 | auth | Quên mật khẩu | Khang | [...] |
+| 1 | auth | Đăng ký bằng email | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 2 | auth | Xác thực email qua link | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 3 | auth | Đăng nhập SĐT + OTP | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 4 | auth | Đăng nhập / đăng xuất / ghi nhớ đăng nhập | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 5 | auth | Quên mật khẩu | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
 | 6 | auction | Đăng sản phẩm đấu giá | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
 | 7 | auction | Danh sách phiên (realtime) | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
 | 8 | auction | Tìm kiếm, lọc, sắp xếp | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
@@ -79,15 +79,70 @@ TP. Hồ Chí Minh, tháng 12/2026
 | 16 | profile | Sửa hồ sơ, đổi ảnh đại diện | Hoàng | Đã code, chưa chạy với Firebase thật |
 | 17 | profile | Đổi mật khẩu | Hoàng | Đã code, chưa chạy với Firebase thật |
 | 18 | profile | Phiên đấu giá của tôi | Hoàng | Đã code, chưa chạy với Firebase thật |
-| 19 | profile | Lịch sử đặt giá của tôi | Hoàng | Đã code, cần index và module bidding |
+| 19 | profile | Lịch sử đặt giá của tôi | Hoàng | Đã code, cần tạo index `bids.bidderId` trên Firebase |
 | 20 | profile | Yêu thích, xem gần đây (sqflite), nút tim | Hoàng | Đã code, test CRUD tự động qua |
 | 21 | profile | Cài đặt sáng/tối, đăng xuất | Hoàng | Đã code, chưa chạy trên máy ảo |
 
 ### 2.2. Minh họa chức năng
 
-#### 2.2.1 – 2.2.5. Module auth
+#### 2.2.1. Đăng ký bằng email
 
-[Khang điền theo cùng mẫu: ảnh → Cách thao tác → Kết quả.]
+![Form đăng ký](screenshots/auth_01_dang_ky.png)
+![Báo lỗi nhập liệu](screenshots/auth_02_dang_ky_loi.png)
+
+- **Cách thao tác:** ở màn Đăng nhập bấm **Chưa có tài khoản? Đăng ký** → nhập họ tên,
+  email, mật khẩu (ít nhất 8 ký tự), nhập lại mật khẩu → **Đăng ký**.
+- **Kết quả:** app tạo tài khoản Firebase, gửi link xác minh tới email, lưu hồ sơ vào
+  `users/{uid}` rồi chuyển sang màn chờ xác minh. Nhập thiếu hoặc sai (email sai định dạng,
+  mật khẩu ngắn, hai mật khẩu không khớp) thì báo lỗi dưới từng ô và không gửi đi. Email đã
+  có người dùng thì báo "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác."
+
+#### 2.2.2. Xác thực email qua link
+
+![Màn chờ xác minh](screenshots/auth_03_cho_xac_minh.png)
+![Email xác minh](screenshots/auth_04_email_xac_minh.png)
+
+- **Cách thao tác:** mở email, bấm link xác minh rồi quay lại app. Không thấy email thì bấm
+  **Gửi lại email xác minh** (mỗi lần gửi cách nhau 60 giây).
+- **Kết quả:** app tự kiểm tra mỗi 4 giây và vào Trang chủ khi link đã được bấm; bấm **Tôi đã
+  xác minh** để kiểm tra ngay. Chưa xác minh thì app luôn dừng ở màn này, kể cả khi tắt app
+  mở lại.
+
+#### 2.2.3. Đăng nhập bằng số điện thoại và mã OTP
+
+![Nhập số điện thoại](screenshots/auth_05_nhap_sdt.png)
+![Nhập mã OTP](screenshots/auth_06_nhap_otp.png)
+
+- **Cách thao tác:** ở màn Đăng nhập bấm **Đăng nhập bằng số điện thoại (OTP)** → nhập số
+  điện thoại → **Gửi mã OTP** → nhập mã 6 chữ số → **Xác nhận**. Sau 60 giây bấm được
+  **Gửi lại mã**.
+- **Kết quả:** đúng mã thì vào Trang chủ. Lần đăng nhập đầu tiên app tự tạo hồ sơ với tên
+  dạng "Người dùng 001" (3 số cuối) để không lộ số điện thoại cho người khác. Sai mã thì báo
+  "Mã OTP không đúng." và cho nhập lại. [Nếu video demo dùng số điện thoại thử nghiệm của
+  Firebase thì ghi rõ ở đây: không có SMS thật.]
+
+#### 2.2.4. Đăng nhập, đăng xuất, ghi nhớ đăng nhập
+
+![Đăng nhập](screenshots/auth_07_dang_nhap.png)
+![Báo sai mật khẩu](screenshots/auth_08_sai_mat_khau.png)
+
+- **Cách thao tác:** nhập email, mật khẩu → **Đăng nhập**. Ô **Ghi nhớ đăng nhập** bật sẵn,
+  bỏ chọn khi dùng chung máy. Đăng xuất: tab Hồ sơ → **Đăng xuất** → **Đăng xuất** trong hộp
+  thoại.
+- **Kết quả:** đúng thì vào Trang chủ. Sai thì báo "Email hoặc mật khẩu không đúng.", không
+  nói sai ở đâu để không lộ email nào đã đăng ký. Bật ghi nhớ thì mở lại app là vào thẳng
+  Trang chủ; tắt ghi nhớ thì lần mở sau phải đăng nhập lại, email gần nhất được điền sẵn
+  (lưu bằng shared_preferences).
+
+#### 2.2.5. Quên mật khẩu
+
+![Quên mật khẩu](screenshots/auth_09_quen_mat_khau.png)
+![Email đặt lại mật khẩu](screenshots/auth_10_email_dat_lai.png)
+
+- **Cách thao tác:** ở màn Đăng nhập bấm **Quên mật khẩu?** → nhập email → **Gửi link đặt
+  lại** → mở email, bấm link và đặt mật khẩu mới trên trang của Firebase.
+- **Kết quả:** app báo đã gửi email "nếu email này đã đăng ký", nên người lạ không dò được
+  email nào có tài khoản. Lần đăng nhập sau dùng mật khẩu mới.
 
 #### 2.2.6. Đăng sản phẩm đấu giá
 
@@ -222,6 +277,10 @@ TP. Hồ Chí Minh, tháng 12/2026
 ### 3.1. Đã làm được
 
 - [Mỗi bạn bổ sung phần module của mình.]
+- Module auth: đăng ký có xác minh email, đăng nhập bằng email hoặc OTP số điện thoại, quên
+  mật khẩu, ghi nhớ đăng nhập, tự chuyển màn hình theo trạng thái đăng nhập, mọi lỗi của
+  Firebase đều báo bằng tiếng Việt. Có test tự động cho phần gọi Firebase (dùng bản giả) và
+  cho từng màn hình.
 - Module profile: xem/sửa hồ sơ realtime với ảnh đại diện nén nhỏ, đổi mật khẩu, theo dõi
   các phiên mình đăng và các phiên mình đã đặt giá kèm trạng thái, yêu thích và xem gần
   đây lưu cục bộ bằng sqflite, cài đặt sáng/tối, đăng xuất. Có test tự động cho phần lưu
