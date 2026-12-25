@@ -4,6 +4,33 @@ Chụp trên máy ảo Android (nút chụp ở thanh công cụ máy ảo, ho�
 `adb exec-out screencap -p > docs\screenshots\<ten>.png`). Đặt đúng tên dưới đây để
 bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 
+## Module auth (Khang)
+
+| Tên file | Màn hình cần chụp |
+|---|---|
+| `auth_01_dang_ky.png` | Form Đăng ký đã điền |
+| `auth_02_dang_ky_loi.png` | Form Đăng ký bỏ trống sau khi bấm Đăng ký, hiện lỗi đỏ |
+| `auth_03_cho_xac_minh.png` | Màn Xác minh email, thấy địa chỉ email |
+| `auth_04_email_xac_minh.png` | Email xác minh trong hộp thư (che địa chỉ email thật) |
+| `auth_05_nhap_sdt.png` | Màn Đăng nhập bằng SĐT đã nhập số thử nghiệm |
+| `auth_06_nhap_otp.png` | Màn Nhập mã OTP |
+| `auth_07_dang_nhap.png` | Màn Đăng nhập |
+| `auth_08_sai_mat_khau.png` | Màn Đăng nhập báo sai mật khẩu |
+| `auth_09_quen_mat_khau.png` | Màn Quên mật khẩu sau khi gửi link |
+| `auth_10_email_dat_lai.png` | Email đặt lại mật khẩu trong hộp thư (che địa chỉ email thật) |
+
+## Module auction (Đạt)
+
+| Tên file | Màn hình cần chụp |
+|---|---|
+| `auction_01_dang_san_pham.png` | Form Đăng sản phẩm đã điền, có ảnh |
+| `auction_02_bao_loi.png` | Form bỏ trống sau khi bấm Đăng, hiện lỗi đỏ |
+| `auction_03_danh_sach.png` | Tab Đấu giá: lưới thẻ + chip danh mục |
+| `auction_04_tim_kiem.png` | Tìm "dong ho", có kết quả |
+| `auction_05_khoang_gia.png` | Hộp thoại Khoảng giá đã nhập Từ/Đến |
+| `auction_06_chi_tiet.png` | Chi tiết phiên, có giá và phần đặt giá |
+| `auction_07_menu_chu_phien.png` | Menu ⋮ của chủ phiên: Sửa / Hủy / Xóa |
+
 ## Module profile (Hoàng)
 
 | Tên file | Màn hình cần chụp |

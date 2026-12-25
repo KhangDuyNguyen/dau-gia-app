@@ -36,7 +36,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final ok = await context.read<AuthProvider>().resetPassword(
       _emailCtrl.text,
     );
-    if (ok && mounted) setState(() => _sent = true);
+    if (mounted) setState(() => _sent = ok);
   }
 
   @override

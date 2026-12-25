@@ -8,7 +8,7 @@ import '../services/auction_service.dart';
 ///
 /// - Trang chủ: phiên đang diễn ra, lọc nhanh theo danh mục ([homeFilter]).
 /// - Màn hình Tìm kiếm: bộ lọc đầy đủ ([filter]).
-/// - Tạo/sửa/hủy phiên: [isSaving], [errorMessage].
+/// - Tạo/sửa/hủy/xóa phiên: [isSaving], [errorMessage].
 /// Lưu ý: các getter stream trả về stream MỚI mỗi lần gọi. Màn hình nên giữ
 /// stream trong State (initState / khi bộ lọc đổi) để StreamBuilder không
 /// đăng ký lại listener Firestore mỗi lần build.
@@ -60,7 +60,7 @@ class AuctionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- Tạo / sửa / hủy ----------
+  // ---------- Tạo / sửa / hủy / xóa ----------
   bool _isSaving = false;
   bool get isSaving => _isSaving;
   String? _errorMessage;
@@ -105,6 +105,13 @@ class AuctionProvider extends ChangeNotifier {
   Future<bool> cancelAuction(String id) async =>
       await _run(() async {
         await _auctionService.cancelAuction(id);
+        return true;
+      }) ??
+      false;
+
+  Future<bool> deleteAuction(String id) async =>
+      await _run(() async {
+        await _auctionService.deleteAuction(id);
         return true;
       }) ??
       false;

@@ -6,8 +6,9 @@
 đấu giá **thời gian thực**: khi một người đặt giá, màn hình của mọi người đang xem
 phiên đó cập nhật ngay, không cần tải lại.
 
-> Trạng thái (22/12): code của cả 4 module đã ghép chung, test tự động đạt. **Chưa chạy
-> với Firebase thật** nên các chức năng trong bảng bên dưới vẫn ghi *Chưa hoàn thiện*.
+> Trạng thái (25/12, đóng băng tính năng): code của cả 4 module đã ghép chung; test tự động
+> đi hết luồng đăng nhập → đăng bán → đặt giá → kết thúc trên 3 máy (Firebase giả). **Chưa
+> chạy với Firebase thật** nên các chức năng bên dưới vẫn ghi *Chưa hoàn thiện*.
 
 ## Công nghệ
 
@@ -163,15 +164,15 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | STT | Module | Chức năng | Trạng thái |
 |---|---|---|---|
 | 1 | Khung dự án | Cấu trúc thư mục, theme, route, model, interface service, rules mẫu | Hoàn thành |
-| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 10 | auction | Xem chi tiết sản phẩm | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
+| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 10 | auction | Xem chi tiết sản phẩm | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 11 | bidding | Đặt giá (Firestore transaction) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 12 | bidding | Cập nhật giá thời gian thực trên nhiều máy | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 13 | bidding | Đồng hồ đếm ngược | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
@@ -180,8 +181,8 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | 16 | profile | Xem hồ sơ người dùng (realtime `users/{uid}`) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 17 | profile | Sửa tên, SĐT, địa chỉ, ảnh đại diện (nén < 100KB, base64 hoặc URL) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
 | 18 | profile | Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 19 | profile | Phiên đấu giá của tôi (các phiên mình đăng, lọc theo trạng thái, người thắng) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code; cần index `bids.bidderId` trên Firebase) |
+| 19 | profile | Phiên đấu giá của tôi (các phiên mình đăng, lọc theo trạng thái, người thắng) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code, test tự động qua; cần index `bids.bidderId` trên Firebase) |
 | 21 | profile | Yêu thích + xem gần đây (sqflite, CRUD), nút tim trên thẻ sản phẩm | Chưa hoàn thiện (đã code, test CRUD tự động qua; chưa chạy trên máy ảo) |
 | 22 | profile | Cài đặt sáng/tối (shared_preferences), đăng xuất | Chưa hoàn thiện (đã code, chưa chạy trên máy ảo) |
 

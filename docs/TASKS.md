@@ -30,15 +30,18 @@
 - [ ] Đăng xuất; `AuthProvider` + AuthGate (`features/auth/auth_gate.dart`: Splash → Login / Xác minh email / Home) — _đã code (18/12), chờ chạy thử với Firebase thật_
 - [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`) — _đã code (18/12), chờ chạy thử với Firebase thật_
 - [x] Ghép module của Hoàng và Dương, sửa lỗi khi ghép, test luồng 3 máy (`test/auction_flow_test.dart`) — _22/12_
+- [x] Test tự động cho auth: `FirebaseAuthService` và các màn hình qua router thật; sửa 4 lỗi tìm được — _23/12_
+- [x] Ghép luồng đầy đủ đăng nhập → đăng bán → đặt giá → kết thúc: `test/auction_flow_test.dart` chạy cả app trên 3 máy; sửa 2 lỗi tìm được — _25/12_
+- [ ] Báo cáo phần auth (2.2.1–2.2.5) — _đã viết (23/12), còn thiếu ảnh chụp màn hình_
 - [ ] Hằng ngày: review & merge PR vào `develop`
 
 ## Đạt — `feature/dat-auction`
 
-- [ ] `FirestoreAuctionService`: createAuction, watchAuctions, watchAuction, watchAuctionsBySeller, update/cancel/delete — _đã code (19/12), chờ chạy thử với Firebase thật_
+- [ ] `FirestoreAuctionService`: createAuction, watchAuctions, watchAuction, watchAuctionsBySeller, update/cancel/delete — _đã code (19/12), thêm nút Xóa phiên + test tự động (23/12), chờ chạy thử với Firebase thật_
 - [ ] `ImageHelper.pickAndCompressToBase64` (image_picker + flutter_image_compress, < 300KB) — _đã code (19/12)_
 - [ ] Màn hình Đăng sản phẩm: form + chọn ảnh/URL + chọn thời gian kết thúc; sửa/hủy phiên khi chưa có bid — _đã code (19/12)_
 - [ ] Màn hình Danh sách (StreamBuilder, card sản phẩm, chip danh mục) — _đã code (19/12)_
-- [ ] Màn hình Tìm kiếm/lọc/sắp xếp (`AuctionFilter`) — _đã code (19/12)_
+- [ ] Màn hình Tìm kiếm/lọc/sắp xếp (`AuctionFilter`) — _đã code (19/12), thêm lọc theo khoảng giá (23/12)_
 - [ ] Màn hình Chi tiết: thông tin sản phẩm realtime, ghép các widget bidding của Dương (`AuctionBiddingSection`) — _đã ghép bidding (22/12), chờ chạy thử với Firebase thật_
 - [ ] Widget card sản phẩm dùng chung (`features/auction/widgets/auction_card.dart`: `AuctionCard`, `AuctionGrid`) — _đã code (19/12)_
 - [ ] Script dữ liệu mẫu `tools/seed_auctions.dart` — _đã code (19/12), chờ chạy với Firebase thật_

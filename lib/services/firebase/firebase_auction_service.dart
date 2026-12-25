@@ -137,8 +137,21 @@ class FirestoreAuctionService implements AuctionService {
 
   @override
   Future<void> deleteAuction(String auctionId) async {
+    final ref = _auctions.doc(auctionId);
     try {
-      await _auctions.doc(auctionId).delete();
+      await _db.runTransaction((tx) async {
+        final snap = await tx.get(ref);
+        final data = snap.data();
+        if (data == null) {
+          throw const AuctionException('Phiên đấu giá không còn tồn tại.');
+        }
+        if (AuctionModel.fromMap(data, snap.id).hasBids) {
+          throw const AuctionException(
+            'Phiên đã có người đặt giá, không thể xóa.',
+          );
+        }
+        tx.delete(ref);
+      });
     } on FirebaseException catch (e) {
       throw AuctionException(_message(e, 'Không xóa được phiên.'));
     }

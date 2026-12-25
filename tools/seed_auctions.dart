@@ -1,4 +1,4 @@
-// Script tạo 12 phiên đấu giá mẫu để demo. Phụ trách: Đạt.
+// Script tạo 13 phiên đấu giá mẫu để demo. Phụ trách: Đạt.
 //
 // Firestore rules chỉ cho tạo phiên khi đã đăng nhập và `sellerId` = uid của
 // người tạo, nên script chạy như một app Flutter: đăng nhập bằng tài khoản
@@ -11,7 +11,7 @@
 //     --dart-define=SEED_PASSWORD=matkhau123
 //
 // Tài khoản phải tồn tại và đã xác minh email (đăng ký trong app trước).
-// Mỗi lần chạy sẽ THÊM 12 phiên mới (endTime tính từ lúc chạy). Muốn chạy lại
+// Mỗi lần chạy sẽ THÊM 13 phiên mới (endTime tính từ lúc chạy). Muốn chạy lại
 // sạch thì xóa collection `auctions` trên Firebase Console trước.
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dau_gia_app/core/constants/app_constants.dart';

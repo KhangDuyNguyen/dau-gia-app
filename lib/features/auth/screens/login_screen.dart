@@ -48,6 +48,14 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Mở một màn auth khác. Các màn dùng chung errorMessage nên khi quay lại
+  /// phải xóa, không để lỗi của màn kia hiện ở đây.
+  Future<void> _open(String path) async {
+    final auth = context.read<AuthProvider>();
+    await context.push(path);
+    if (mounted) auth.clearError();
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -116,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             TextButton(
-              onPressed: () => context.push(AppRoutes.forgotPassword),
+              onPressed: () => _open(AppRoutes.forgotPassword),
               child: const Text('Quên mật khẩu?'),
             ),
           ],
@@ -129,15 +137,13 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
-          onPressed: auth.isLoading
-              ? null
-              : () => context.push(AppRoutes.phoneLogin),
+          onPressed: auth.isLoading ? null : () => _open(AppRoutes.phoneLogin),
           icon: const Icon(Icons.phone_android),
           label: const Text('Đăng nhập bằng số điện thoại (OTP)'),
         ),
         const SizedBox(height: 4),
         TextButton(
-          onPressed: () => context.push(AppRoutes.register),
+          onPressed: () => _open(AppRoutes.register),
           child: const Text('Chưa có tài khoản? Đăng ký'),
         ),
       ],
