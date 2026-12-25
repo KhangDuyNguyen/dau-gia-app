@@ -281,6 +281,9 @@ TP. Hồ Chí Minh, tháng 12/2026
   mật khẩu, ghi nhớ đăng nhập, tự chuyển màn hình theo trạng thái đăng nhập, mọi lỗi của
   Firebase đều báo bằng tiếng Việt. Có test tự động cho phần gọi Firebase (dùng bản giả) và
   cho từng màn hình.
+- Ghép bốn module: một test tự động mở ba máy cùng lúc và đi hết luồng đăng nhập (đăng ký
+  email, mật khẩu, OTP) → đăng bán → đặt giá qua lại → hết giờ, kiểm tra mọi máy tự cập nhật
+  giá và hiện đúng người thắng. Test dùng Firebase giả nên vẫn cần thử trên máy thật.
 - Module profile: xem/sửa hồ sơ realtime với ảnh đại diện nén nhỏ, đổi mật khẩu, theo dõi
   các phiên mình đăng và các phiên mình đã đặt giá kèm trạng thái, yêu thích và xem gần
   đây lưu cục bộ bằng sqflite, cài đặt sáng/tối, đăng xuất. Có test tự động cho phần lưu
