@@ -41,7 +41,8 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     if (!mounted) return;
     // Nếu Android tự xác minh xong thì đã đăng nhập, router sẽ chuyển trang chủ.
     if (ok && !auth.isLoggedIn) {
-      context.push(AppRoutes.otpVerify, extra: auth.verificationId);
+      await context.push(AppRoutes.otpVerify, extra: auth.verificationId);
+      if (mounted) auth.clearError(); // quay lại: bỏ lỗi của màn nhập mã
     }
   }
 

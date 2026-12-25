@@ -30,6 +30,9 @@
 - [ ] Đăng xuất; `AuthProvider` + AuthGate (`features/auth/auth_gate.dart`: Splash → Login / Xác minh email / Home) — _đã code (18/12), chờ chạy thử với Firebase thật_
 - [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`) — _đã code (18/12), chờ chạy thử với Firebase thật_
 - [x] Ghép module của Hoàng và Dương, sửa lỗi khi ghép, test luồng 3 máy (`test/auction_flow_test.dart`) — _22/12_
+- [x] Test tự động cho auth: `FirebaseAuthService` và các màn hình qua router thật; sửa 4 lỗi tìm được — _23/12_
+- [x] Ghép luồng đầy đủ đăng nhập → đăng bán → đặt giá → kết thúc: `test/auction_flow_test.dart` chạy cả app trên 3 máy; sửa 2 lỗi tìm được — _25/12_
+- [ ] Báo cáo phần auth (2.2.1–2.2.5) — _đã viết (23/12), còn thiếu ảnh chụp màn hình_
 - [ ] Hằng ngày: review & merge PR vào `develop`
 
 ## Đạt — `feature/dat-auction`
