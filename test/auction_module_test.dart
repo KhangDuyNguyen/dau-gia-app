@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:dau_gia_app/core/constants/app_constants.dart';
 import 'package:dau_gia_app/features/auction/auction_validators.dart';
 import 'package:dau_gia_app/features/auction/screens/auction_detail_screen.dart';
@@ -13,6 +14,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_auth.dart';
 import 'support/test_phone.dart';
+
+/// Mất mạng khi [offline]: mọi lượt ghi đều lỗi.
+class _OfflineFirestore extends FakeFirebaseFirestore {
+  bool offline = false;
+
+  @override
+  Future<void> maybeThrowSecurityException(String path, Object method) async {
+    if (offline && '$method'.endsWith('write')) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+    }
+  }
+}
 
 /// Test module auction với Firestore giả. Phụ trách: Đạt.
 /// (Firestore giả không chạy firestore.rules, quyền phải thử với Firebase thật.)
@@ -261,6 +274,52 @@ void main() {
       expect(find.text('Vui lòng chọn danh mục'), findsOneWidget);
       expect(find.text('Vui lòng nhập giá khởi điểm'), findsOneWidget);
       expect((await db.collection('auctions').get()).docs, isEmpty);
+    });
+
+    final submit = find.widgetWithText(FilledButton, 'Đăng sản phẩm');
+
+    /// Mở form từ Trang chủ và điền đủ. Chạy cả app (không truyền home) vì
+    /// đăng xong sẽ chuyển trang.
+    Future<void> openFilledForm(WidgetTester tester) async {
+      useTallScreen(tester);
+      final seller = FakeUser(uid: 'seller', displayName: 'Đạt');
+      await tester.pumpWidget(TestPhone(db: db, prefs: prefs, user: seller));
+      await settleApp(tester);
+      await tapAndWait(tester, find.text('Đăng sản phẩm'));
+
+      Finder field(String label) => find.widgetWithText(TextFormField, label);
+      await tester.enterText(field('Tên sản phẩm *'), 'Đồng hồ cổ');
+      await tester.enterText(field('Mô tả *'), 'Đồng hồ quả lắc cũ');
+      await tester.enterText(field('Giá khởi điểm (₫) *'), '100000');
+      await tapAndWait(tester, find.byType(DropdownButtonFormField<String>));
+      await tapAndWait(tester, find.text('Đồ sưu tầm').last);
+      await tapAndWait(tester, find.text('+1 giờ'));
+    }
+
+    testWidgets('bấm đúp nút Đăng sản phẩm chỉ tạo một phiên', (tester) async {
+      await openFilledForm(tester);
+      await tester.tap(submit);
+      await tapAndWait(tester, submit);
+
+      expect((await db.collection('auctions').get()).docs, hasLength(1));
+      expect(find.byType(AuctionDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('đăng lỗi thì báo lý do, giữ form và bấm lại được', (
+      tester,
+    ) async {
+      final flaky = _OfflineFirestore();
+      db = flaky;
+      await openFilledForm(tester);
+      flaky.offline = true;
+      await tapAndWait(tester, submit);
+      expect(find.text('Mất kết nối mạng. Vui lòng thử lại.'), findsOneWidget);
+      expect(find.text('Đồng hồ quả lắc cũ'), findsOneWidget);
+
+      flaky.offline = false;
+      await tapAndWait(tester, submit);
+      expect((await db.collection('auctions').get()).docs, hasLength(1));
+      expect(find.byType(AuctionDetailScreen), findsOneWidget);
     });
   });
 }
