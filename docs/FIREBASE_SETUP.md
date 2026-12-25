@@ -10,7 +10,7 @@ riêng, và gửi mã SHA-1 của máy mình (mục 6).
 >
 > 1. Dương thêm cả nhóm vào project: **Project settings → Users and permissions → Add member**.
 > 2. Bật **Phone** và thêm số thử (mục 2).
-> 3. Đăng lại `firestore.rules` vì có rule mới, rồi tạo index `bids.bidderId` (mục 3).
+> 3. Đăng lại `firestore.rules` vì có rule mới (đổi lần cuối 26/12), rồi tạo index `bids.bidderId` (mục 3).
 > 4. Thêm SHA-1/SHA-256 của từng máy (mục 6), gửi lại file cấu hình (mục 7).
 
 ## 1. Tạo project
@@ -44,6 +44,16 @@ riêng, và gửi mã SHA-1 của máy mình (mục 6).
    bật **Collection group scope / Ascending** → **Save** (đợi vài phút cho index chạy xong).
    Cấu hình giống hệt có trong [`firestore.indexes.json`](../firestore.indexes.json).
    Nếu quên bước này, màn hình sẽ báo lỗi kèm đường link tạo index (mở link là tạo được).
+
+### Kiểm tra rules trước khi đăng
+
+Sửa `firestore.rules` thì chạy lệnh dưới ở thư mục gốc của dự án. Lệnh mở trình giả lập
+Firestore ngay trên máy (không đụng tới project thật), thử 32 tình huống được phép và bị
+chặn, rồi tự tắt. Cần Java 25 và Node 22 trở lên; lần đầu tải khoảng 180 MB.
+
+```powershell
+npx firebase-tools@16 emulators:exec --only firestore --project demo-dau-gia --config firebase.emulator.json "node --test tools/test_rules.mjs"
+```
 
 ## 4. Cài công cụ dòng lệnh (PowerShell)
 

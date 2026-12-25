@@ -6,9 +6,9 @@
 đấu giá **thời gian thực**: khi một người đặt giá, màn hình của mọi người đang xem
 phiên đó cập nhật ngay, không cần tải lại.
 
-> Trạng thái (25/12, đóng băng tính năng): code của cả 4 module đã ghép chung; test tự động
-> đi hết luồng đăng nhập → đăng bán → đặt giá → kết thúc trên 3 máy (Firebase giả). **Chưa
-> chạy với Firebase thật** nên các chức năng bên dưới vẫn ghi *Chưa hoàn thiện*.
+> Trạng thái (26/12): code của cả 4 module đã ghép chung và đã thử nhiều máy cùng lúc bằng
+> trình giả lập Firebase, chạy đúng `firestore.rules`. **Chưa chạy với Firebase thật** nên
+> các chức năng bên dưới vẫn ghi *Chưa hoàn thiện*.
 
 ## Công nghệ
 
@@ -25,7 +25,7 @@ phiên đó cập nhật ngay, không cần tải lại.
 | Lưu cục bộ | shared_preferences | Cài đặt giao diện, email gần nhất |
 | Lưu cục bộ | sqflite, path | Bảng `favorites` (yêu thích) và `recent_views` (xem gần đây) |
 | Định dạng | intl | Tiền VND, ngày giờ |
-| Kiểm thử | flutter_test, fake_cloud_firestore, sqflite_common_ffi | Test model, validator, CRUD sqflite và luồng đặt giá nhiều máy với Firestore giả (`flutter test`) |
+| Kiểm thử | flutter_test, fake_cloud_firestore, sqflite_common_ffi, Firebase Emulator | Test model, validator, CRUD sqflite và luồng đặt giá nhiều máy với Firestore giả (`flutter test`); kiểm tra `firestore.rules` (`tools/test_rules.mjs`) |
 
 Không dùng Cloud Functions: khi hết giờ, client đóng phiên bằng transaction
 (chỉ đóng nếu `endTime` đã qua và phiên chưa đóng). Rules cho phép việc này.
@@ -104,6 +104,9 @@ Chạy kiểm tra trước khi push:
 flutter analyze
 flutter test
 ```
+
+Có sửa `firestore.rules` thì chạy thêm phần kiểm tra rules ở
+[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) mục 3.
 
 Demo đăng nhập OTP bằng **số điện thoại test** của Firebase (không gửi SMS thật, chạy
 được trên máy ảo; số test khai báo theo [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) mục 2):

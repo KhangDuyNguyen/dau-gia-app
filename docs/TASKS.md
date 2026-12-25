@@ -18,7 +18,7 @@
 
 ## Khang — `feature/khang-auth` (trưởng nhóm)
 
-- [ ] Tạo project Firebase, bật Auth (Email/Password, Phone), Firestore, publish rules — _Dương đã tạo project `dau-gia-app-23d60`, bật Email/Password và Firestore; còn bật Phone + số thử, đăng lại rules mới, tạo index `bids.bidderId`_
+- [ ] Tạo project Firebase, bật Auth (Email/Password, Phone), Firestore, publish rules — _Dương đã tạo project `dau-gia-app-23d60`, bật Email/Password và Firestore; còn bật Phone + số thử, đăng lại rules mới (đổi thêm ngày 26/12), tạo index `bids.bidderId`_
 - [ ] Gửi `firebase_options.dart` + `google-services.json` cho nhóm, thêm SHA-1 của từng người
 - [ ] `FirebaseAuthService`: registerWithEmail (tạo `users/{uid}` ngay trong FirebaseAuthService, bù lại khi đăng nhập nếu thiếu), sendEmailVerification — _đã code (18/12), chờ chạy thử với Firebase thật_
 - [ ] Màn hình Đăng ký + validate form — _đã code (18/12), chờ chạy thử với Firebase thật_
@@ -32,6 +32,7 @@
 - [x] Ghép module của Hoàng và Dương, sửa lỗi khi ghép, test luồng 3 máy (`test/auction_flow_test.dart`) — _22/12_
 - [x] Test tự động cho auth: `FirebaseAuthService` và các màn hình qua router thật; sửa 4 lỗi tìm được — _23/12_
 - [x] Ghép luồng đầy đủ đăng nhập → đăng bán → đặt giá → kết thúc: `test/auction_flow_test.dart` chạy cả app trên 3 máy; sửa 2 lỗi tìm được — _25/12_
+- [x] Thử nhiều máy cùng lúc bằng trình giả lập Firebase, kiểm tra và siết `firestore.rules` (`tools/test_rules.mjs`); sửa 5 lỗi tìm được — _26/12_
 - [ ] Báo cáo phần auth (2.2.1–2.2.5) — _đã viết (23/12), còn thiếu ảnh chụp màn hình_
 - [ ] Hằng ngày: review & merge PR vào `develop`
 
@@ -54,7 +55,7 @@
 - [ ] `CountdownTimer` đếm từng giây, tự đóng phiên khi hết giờ — _đã code (19/12), sửa khi ghép (22/12)_
 - [ ] `closeAuctionIfExpired` bằng transaction; hiển thị người thắng khi phiên kết thúc — _đã code (22/12), chờ chạy thử với Firebase thật_
 - [ ] `BidProvider` (trạng thái đang gửi, lỗi) — _đã code (19/12)_
-- [ ] Kịch bản thử 2 máy đặt giá cùng lúc, ghi kết quả vào báo cáo — _đã có test tự động với Firestore giả; còn phải thử trên 2 máy với Firebase thật_
+- [ ] Kịch bản thử 2 máy đặt giá cùng lúc, ghi kết quả vào báo cáo — _đã thử bằng trình giả lập Firebase với rules thật (26/12, mục 2.3 của `docs/BAO_CAO_NHAP.md`); còn phải thử trên 2 máy với Firebase thật_
 
 ## Hoàng — `feature/hoang-profile`
 
@@ -71,5 +72,5 @@
 ## Việc chung cuối kỳ
 
 - [ ] Cập nhật bảng chức năng trong README (Hoàn thành / Chưa hoàn thiện) — trung thực
-- [ ] Video demo: đăng ký + xác minh email, OTP, đăng bán, 2 máy đặt giá realtime, kết thúc phiên, hồ sơ
+- [ ] Video demo: đăng ký + xác minh email, OTP, đăng bán, 2 máy đặt giá realtime, kết thúc phiên, hồ sơ. Trước khi quay, bật giờ tự động trên mọi máy: máy sai giờ sẽ đếm ngược sai và có thể không đăng bán được
 - [ ] Báo cáo: kiến trúc, cấu trúc Firestore, rules, transaction, ảnh chụp màn hình, phân công
