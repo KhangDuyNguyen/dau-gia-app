@@ -4,6 +4,7 @@ import 'package:dau_gia_app/features/auction/auction_validators.dart';
 import 'package:dau_gia_app/features/auction/screens/auction_detail_screen.dart';
 import 'package:dau_gia_app/features/auction/screens/auction_search_screen.dart';
 import 'package:dau_gia_app/features/auction/screens/create_auction_screen.dart';
+import 'package:dau_gia_app/features/auction/widgets/auction_card.dart';
 import 'package:dau_gia_app/models/auction_model.dart';
 import 'package:dau_gia_app/services/auction_service.dart';
 import 'package:dau_gia_app/services/firebase/firebase_auction_service.dart';
@@ -260,6 +261,32 @@ void main() {
       await tapAndWait(tester, find.text('Xóa lọc'));
       expect(find.text('Tìm thấy 3 phiên'), findsOneWidget);
     });
+
+    for (final (width, textScale) in [
+      (320.0, 1.0),
+      (360.0, 1.15),
+      (360.0, 1.5),
+    ]) {
+      testWidgets(
+        'thẻ sản phẩm không tràn: máy ${width.toInt()}dp, chữ x$textScale',
+        (tester) async {
+          useTallScreen(tester, width: width);
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await tester.pumpWidget(
+            TestPhone(
+              db: db,
+              prefs: prefs,
+              home: Scaffold(body: AuctionGrid(auctions: [sampleAuction()])),
+            ),
+          );
+          await settleApp(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.textContaining('00:59:').hitTestable(), findsOneWidget);
+        },
+      );
+    }
 
     testWidgets('form đăng sản phẩm bỏ trống thì báo lỗi, không ghi dữ liệu', (
       tester,
