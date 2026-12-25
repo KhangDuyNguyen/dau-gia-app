@@ -41,8 +41,12 @@ class FakeFirebaseAuth implements FirebaseAuth {
   @override
   User? get currentUser => _current;
 
+  /// Giống Firebase thật: vừa nghe là nhận ngay trạng thái hiện tại.
   @override
-  Stream<User?> authStateChanges() => _changes.stream;
+  Stream<User?> authStateChanges() => Stream.multi((listener) {
+    listener.add(_current);
+    listener.addStream(_changes.stream);
+  });
 
   @override
   Future<UserCredential> createUserWithEmailAndPassword({

@@ -9,6 +9,7 @@ import 'package:dau_gia_app/providers/auth_provider.dart';
 import 'package:dau_gia_app/providers/bid_provider.dart';
 import 'package:dau_gia_app/providers/favorites_provider.dart';
 import 'package:dau_gia_app/services/auction_service.dart';
+import 'package:dau_gia_app/services/auth_service.dart';
 import 'package:dau_gia_app/services/bid_service.dart';
 import 'package:dau_gia_app/services/firebase/firebase_auction_service.dart';
 import 'package:dau_gia_app/services/firebase/firebase_bid_service.dart';
@@ -48,8 +49,9 @@ class TestPhone extends StatefulWidget {
   final FakeUser? user;
   final Widget? home;
 
-  /// Truyền vào khi test cần điều khiển việc đăng nhập.
-  final FakeAuthService? auth;
+  /// Truyền vào khi test tự điều khiển việc đăng nhập; khi đó [user] chỉ có
+  /// tác dụng nếu đây là [FakeAuthService].
+  final AuthService? auth;
   final BidService? bidService;
   final bool dark;
 
@@ -58,7 +60,7 @@ class TestPhone extends StatefulWidget {
 }
 
 class _TestPhoneState extends State<TestPhone> {
-  late final _auth = widget.auth ?? FakeAuthService();
+  late final AuthService _auth = widget.auth ?? FakeAuthService();
   late final _authProvider = AuthProvider(_auth, widget.prefs);
   late final _router = AppRouter.create(_authProvider);
 
@@ -66,7 +68,7 @@ class _TestPhoneState extends State<TestPhone> {
   void initState() {
     super.initState();
     _authProvider; // đăng ký lắng nghe trước khi phát sự kiện đăng nhập
-    _auth.emit(widget.user);
+    if (_auth case final FakeAuthService fake) fake.emit(widget.user);
   }
 
   @override
