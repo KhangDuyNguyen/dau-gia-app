@@ -78,6 +78,14 @@ class FirestoreAuctionService implements AuctionService {
     try {
       await doc.set(data);
     } on FirebaseException catch (e) {
+      // Form đã kiểm tra dữ liệu nên rules từ chối thường là do đồng hồ máy chạy
+      // chậm: giờ kết thúc vừa chọn đã qua so với giờ server.
+      if (e.code == 'permission-denied') {
+        throw const AuctionException(
+          'Máy chủ không nhận phiên này. Hãy kiểm tra ngày giờ trên máy '
+          'rồi chọn lại thời gian kết thúc.',
+        );
+      }
       throw AuctionException(_message(e, 'Không tạo được phiên đấu giá.'));
     }
     return doc.id;
