@@ -21,24 +21,59 @@ class _ManualMyBidsService implements MyBidsService {
   Stream<List<MyBidSummary>> watchMyBids(String uid) => controller.stream;
 }
 
+MyBidSummary _summary(String id, int amount) => MyBidSummary(
+  auctionId: id,
+  myHighestAmount: amount,
+  bidCount: 1,
+  lastBidAt: DateTime(2026, 12, 23),
+);
+
+/// Mở màn lịch sử, trả về service để test tự phát danh sách.
+Future<_ManualMyBidsService> _openScreen(
+  WidgetTester tester,
+  FakeFirebaseFirestore db,
+) async {
+  useTallScreen(tester);
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final service = _ManualMyBidsService();
+  addTearDown(service.controller.close);
+  Widget phone(Widget home) =>
+      TestPhone(db: db, prefs: prefs, user: FakeUser(uid: 'me'), home: home);
+
+  await tester.pumpWidget(phone(const SizedBox()));
+  await settleApp(tester); // đăng nhập xong mới mở màn hình
+  await tester.pumpWidget(
+    phone(
+      Provider<MyBidsService>.value(
+        value: service,
+        child: const MyBidsScreen(),
+      ),
+    ),
+  );
+  return service;
+}
+
 void main() {
+  testWidgets('phiên đã bị xóa thì ghi rõ, không treo ở "Đang tải..."', (
+    tester,
+  ) async {
+    final service = await _openScreen(tester, FakeFirebaseFirestore());
+    service.controller.add([_summary('a', 110000)]);
+    await settleApp(tester);
+
+    expect(find.text('Phiên đã bị xóa'), findsOneWidget);
+    expect(find.text('Đang tải...'), findsNothing);
+  });
+
   testWidgets('danh sách đổi thứ tự thì mỗi dòng vẫn đúng phiên của nó', (
     tester,
   ) async {
-    useTallScreen(tester);
-    SharedPreferences.setMockInitialValues({});
     final db = FakeFirebaseFirestore();
     await seedAuction(db, sampleAuction(id: 'a').copyWith(title: 'Phiên A'));
     await seedAuction(db, sampleAuction(id: 'b').copyWith(title: 'Phiên B'));
-    final service = _ManualMyBidsService();
-    addTearDown(service.controller.close);
+    final service = await _openScreen(tester, db);
 
-    MyBidSummary summary(String id, int amount) => MyBidSummary(
-      auctionId: id,
-      myHighestAmount: amount,
-      bidCount: 1,
-      lastBidAt: DateTime(2026, 12, 23),
-    );
     void expectRow(int index, String title, String amount) {
       final row = find.byType(ListTile).at(index);
       expect(
@@ -51,34 +86,13 @@ void main() {
       );
     }
 
-    await tester.pumpWidget(
-      TestPhone(
-        db: db,
-        prefs: await SharedPreferences.getInstance(),
-        user: FakeUser(uid: 'me'),
-        home: const SizedBox(),
-      ),
-    );
-    await settleApp(tester); // đăng nhập xong mới mở màn hình
-    await tester.pumpWidget(
-      TestPhone(
-        db: db,
-        prefs: await SharedPreferences.getInstance(),
-        user: FakeUser(uid: 'me'),
-        home: Provider<MyBidsService>.value(
-          value: service,
-          child: const MyBidsScreen(),
-        ),
-      ),
-    );
-
-    service.controller.add([summary('a', 110000), summary('b', 120000)]);
+    service.controller.add([_summary('a', 110000), _summary('b', 120000)]);
     await settleApp(tester);
     expectRow(0, 'Phiên A', '110.000');
     expectRow(1, 'Phiên B', '120.000');
 
     // Vừa đặt thêm giá ở phiên B: B nhảy lên đầu.
-    service.controller.add([summary('b', 130000), summary('a', 110000)]);
+    service.controller.add([_summary('b', 130000), _summary('a', 110000)]);
     await settleApp(tester);
     expectRow(0, 'Phiên B', '130.000');
     expectRow(1, 'Phiên A', '110.000');
