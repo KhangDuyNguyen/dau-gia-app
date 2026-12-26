@@ -49,4 +49,6 @@ bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 | `profile_12_cai_dat_toi.png` | Cài đặt, giao diện tối |
 | `profile_13_dang_xuat.png` | Hộp thoại xác nhận đăng xuất |
 
-Chưa có ảnh nào: cần file Firebase thật để đăng nhập trên máy ảo.
+Ảnh `profile_*` hiện có chụp ngày 26/12 trên máy ảo với **dữ liệu mẫu** (có dải đỏ "DỮ LIỆU
+MẪU" ở góc), chưa phải Firebase thật; cần chụp lại khi có file Firebase. Còn thiếu
+`profile_04_doi_mat_khau.png` và toàn bộ ảnh của module auth, auction.
