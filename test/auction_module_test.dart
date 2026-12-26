@@ -16,20 +16,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/fake_auth.dart';
 import 'support/test_phone.dart';
 
-/// Mất mạng khi [offline]: mọi lượt ghi đều lỗi.
-class _OfflineFirestore extends FakeFirebaseFirestore {
-  bool offline = false;
+/// Mọi lượt ghi đều lỗi với mã [writeError], vd. mất mạng hoặc rules từ chối.
+class _FailingFirestore extends FakeFirebaseFirestore {
+  String? writeError;
 
   @override
   Future<void> maybeThrowSecurityException(String path, Object method) async {
-    if (offline && '$method'.endsWith('write')) {
-      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+    final code = writeError;
+    if (code != null && '$method'.endsWith('write')) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: code);
     }
   }
 }
 
 /// Test module auction với Firestore giả. Phụ trách: Đạt.
-/// (Firestore giả không chạy firestore.rules, quyền phải thử với Firebase thật.)
+/// (Firestore giả không chạy firestore.rules; quyền kiểm tra ở tools/test_rules.mjs.)
 void main() {
   late FakeFirebaseFirestore db;
   late FirestoreAuctionService service;
@@ -61,6 +62,20 @@ void main() {
       expect(data['bidCount'], 0);
       expect(data['status'], AuctionStatus.active);
       expect(data['createdAt'], isNotNull);
+    });
+
+    test('server từ chối phiên mới thì nhắc xem lại giờ trên máy', () async {
+      final denied = _FailingFirestore()..writeError = 'permission-denied';
+      await expectLater(
+        FirestoreAuctionService(db: denied).createAuction(sampleAuction()),
+        throwsA(
+          isA<AuctionException>().having(
+            (e) => e.message,
+            'message',
+            contains('ngày giờ trên máy'),
+          ),
+        ),
+      );
     });
 
     test('sửa giá khởi điểm thì giá hiện tại đổi theo', () async {
@@ -335,15 +350,15 @@ void main() {
     testWidgets('đăng lỗi thì báo lý do, giữ form và bấm lại được', (
       tester,
     ) async {
-      final flaky = _OfflineFirestore();
+      final flaky = _FailingFirestore();
       db = flaky;
       await openFilledForm(tester);
-      flaky.offline = true;
+      flaky.writeError = 'unavailable';
       await tapAndWait(tester, submit);
       expect(find.text('Mất kết nối mạng. Vui lòng thử lại.'), findsOneWidget);
       expect(find.text('Đồng hồ quả lắc cũ'), findsOneWidget);
 
-      flaky.offline = false;
+      flaky.writeError = null;
       await tapAndWait(tester, submit);
       expect((await db.collection('auctions').get()).docs, hasLength(1));
       expect(find.byType(AuctionDetailScreen), findsOneWidget);

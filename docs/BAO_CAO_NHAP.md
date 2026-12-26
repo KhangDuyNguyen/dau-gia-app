@@ -53,7 +53,7 @@ TP. Hồ Chí Minh, tháng 12/2026
 | Lưu cục bộ | shared_preferences | Giao diện sáng/tối, email gần nhất |
 | Lưu cục bộ | sqflite | Yêu thích, xem gần đây |
 | Định dạng | intl | Tiền VND, ngày giờ |
-| Kiểm thử | flutter_test, fake_cloud_firestore, sqflite_common_ffi | Test tự động |
+| Kiểm thử | flutter_test, fake_cloud_firestore, sqflite_common_ffi, Firebase Emulator | Test tự động, kiểm tra rules, thử nhiều máy |
 
 **Bảng chức năng**
 
@@ -270,6 +270,28 @@ TP. Hồ Chí Minh, tháng 12/2026
 - **Kết quả:** giao diện đổi ngay và giữ nguyên khi mở lại app (lưu bằng
   shared_preferences). Đăng xuất đưa về màn hình đăng nhập.
 
+### 2.3. Kiểm thử nhiều người dùng cùng lúc
+
+Thử ngày 26/12 bằng trình giả lập Firebase chính thức của Google, chạy đúng
+`firestore.rules` của app. Năm dòng đầu gọi thẳng phần đặt giá của app từ sáu kết nối riêng
+(một người bán, năm người mua). Ba dòng cuối bấm trên màn hình app mở trong trình duyệt, mỗi
+cửa sổ là một máy với một tài khoản riêng. **Chưa thử trên điện thoại với Firebase thật.**
+
+| Tình huống | Số lần thử | Kết quả |
+|---|---|---|
+| 5 người đặt **cùng một giá** cùng lúc | 12 phiên | Mỗi phiên đúng một người được; 48 lượt còn lại đều được báo lý do |
+| 5 người đặt giá **khác nhau** cùng lúc | 12 phiên | Người trả cao nhất luôn thắng |
+| 5 người giằng co liên tục 6 giây | 1 phiên | 39 lượt báo thành công, server lưu đúng 39 lượt |
+| 5 người đặt liên tục qua lúc hết giờ, rồi 6 máy cùng đóng phiên | 3 phiên | Không có lượt đặt nào sau giờ kết thúc; mỗi phiên chỉ một máy đóng được |
+| Chủ phiên sửa giá, hủy hoặc xóa đúng lúc có người đặt giá | 30 phiên | Luôn chỉ một bên thành công |
+| Hai người cùng bấm **Đặt nhanh**, người bán đang xem | 10 lần | Ba máy hiện cùng giá và người dẫn đầu; người chậm hơn được báo ngay |
+| Một máy mất mạng rồi có mạng lại | 1 lần | Báo "Không có kết nối mạng"; có mạng lại thì tự cập nhật giá mới |
+| Đồng hồ một máy chậm 3 phút | 1 lần | Máy đó đếm ngược sai, nhưng server vẫn chặn đặt giá sau giờ kết thúc |
+
+Rules được kiểm tra riêng bằng `tools/test_rules.mjs`: 32 tình huống được phép và bị chặn
+đều đúng, ví dụ chỉ chính chủ đọc được email và số điện thoại, giá mới phải cao hơn ít nhất
+một bước giá, không ai đóng được phiên khi chưa hết giờ.
+
 ---
 
 ## 3. KẾT LUẬN
@@ -284,6 +306,8 @@ TP. Hồ Chí Minh, tháng 12/2026
 - Ghép bốn module: một test tự động mở ba máy cùng lúc và đi hết luồng đăng nhập (đăng ký
   email, mật khẩu, OTP) → đăng bán → đặt giá qua lại → hết giờ, kiểm tra mọi máy tự cập nhật
   giá và hiện đúng người thắng. Test dùng Firebase giả nên vẫn cần thử trên máy thật.
+- Nhiều người đặt giá cùng lúc không bị sai giá hay trùng người thắng: đã thử 5 người cùng
+  đặt trên trình giả lập Firebase với rules thật (mục 2.3).
 - Module profile: xem/sửa hồ sơ realtime với ảnh đại diện nén nhỏ, đổi mật khẩu, theo dõi
   các phiên mình đăng và các phiên mình đã đặt giá kèm trạng thái, yêu thích và xem gần
   đây lưu cục bộ bằng sqflite, cài đặt sáng/tối, đăng xuất. Có test tự động cho phần lưu
@@ -296,6 +320,10 @@ TP. Hồ Chí Minh, tháng 12/2026
 - Yêu thích và xem gần đây chỉ lưu trên một máy, đổi điện thoại thì mất.
 - Lịch sử đặt giá của tôi cần tạo thêm index trên Firestore.
 - Không có Cloud Functions nên phiên chỉ được đóng khi có người mở app sau giờ kết thúc.
+- Thời gian còn lại tính theo đồng hồ của điện thoại, máy sai giờ thì đếm ngược sai (server
+  vẫn chặn đặt giá sau giờ kết thúc).
+- Rules chưa buộc mỗi lần tăng giá phải kèm đúng một dòng trong lịch sử: người gọi thẳng
+  Firestore, không qua app, có thể tăng giá mà lịch sử không ghi lại.
 
 ### 3.3. Hướng phát triển
 

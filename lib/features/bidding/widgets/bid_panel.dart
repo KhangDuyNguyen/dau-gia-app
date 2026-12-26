@@ -173,8 +173,8 @@ class _BidPanelState extends State<BidPanel> {
                   ),
                 ),
                 
-                // Error message display
-                if (provider.errorMessage != null) ...[
+                // Error message display (hết giờ thì dòng lý do bên dưới là đủ)
+                if (provider.errorMessage != null && _canBid) ...[
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),

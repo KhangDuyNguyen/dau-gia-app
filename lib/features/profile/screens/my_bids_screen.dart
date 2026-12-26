@@ -114,7 +114,11 @@ class _MyBidTileState extends State<_MyBidTile> {
             ),
           ),
           title: Text(
-            a?.title ?? (snap.hasData ? 'Phiên đã bị xóa' : 'Đang tải...'),
+            a?.title ??
+                (snap.connectionState == ConnectionState.waiting ||
+                        snap.hasError
+                    ? 'Đang tải...'
+                    : 'Phiên đã bị xóa'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

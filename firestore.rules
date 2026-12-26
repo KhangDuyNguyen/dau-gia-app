@@ -24,9 +24,10 @@ service cloud.firestore {
     }
 
     // ---------- Người dùng ----------
+    // Hồ sơ có email và số điện thoại nên chỉ chính chủ đọc được. Tên người bán,
+    // người đặt giá đã chép sẵn vào phiên và lượt đặt.
     match /users/{userId} {
-      allow read: if signedIn();
-      allow create, update: if isUser(userId);
+      allow read, create, update: if isUser(userId);
       allow delete: if false;
     }
 
@@ -34,13 +35,16 @@ service cloud.firestore {
     match /auctions/{auctionId} {
       allow read: if signedIn();
 
-      // Tạo phiên: người tạo phải là chủ phiên, giá hiện tại = giá khởi điểm.
+      // Tạo phiên: người tạo phải là chủ phiên, giá hiện tại = giá khởi điểm,
+      // bước giá là số nguyên dương.
       allow create: if signedIn()
         && request.resource.data.sellerId == request.auth.uid
         && request.resource.data.status == 'active'
         && request.resource.data.startingPrice is int
         && request.resource.data.startingPrice > 0
         && request.resource.data.currentPrice == request.resource.data.startingPrice
+        && request.resource.data.bidIncrement is int
+        && request.resource.data.bidIncrement > 0
         && request.resource.data.bidCount == 0
         && request.resource.data.highestBidderId == null
         && request.resource.data.endTime > request.time;
@@ -66,8 +70,9 @@ service cloud.firestore {
           && request.resource.data.endTime > request.time;
       }
 
-      // (2) Người đặt giá cập nhật giá hiện tại — chạy trong CÙNG transaction
-      //     với việc tạo document bid (xem rule bids bên dưới).
+      // (2) Người đặt giá cập nhật giá hiện tại, cao hơn ít nhất một bước giá —
+      //     chạy trong CÙNG transaction với việc tạo document bid (xem rule bids
+      //     bên dưới).
       function isBidUpdate() {
         return signedIn()
           && resource.data.status == 'active'
@@ -75,7 +80,8 @@ service cloud.firestore {
           && request.auth.uid != resource.data.sellerId
           && onlyChanges(['currentPrice', 'highestBidderId', 'highestBidderName',
                           'bidCount', 'updatedAt'])
-          && request.resource.data.currentPrice > resource.data.currentPrice
+          && request.resource.data.currentPrice
+               >= resource.data.currentPrice + resource.data.bidIncrement
           && request.resource.data.highestBidderId == request.auth.uid
           && request.resource.data.bidCount == resource.data.bidCount + 1;
       }
@@ -99,16 +105,20 @@ service cloud.firestore {
       match /bids/{bidId} {
         allow read: if signedIn();
 
-        // Bid chỉ được tạo khi giá LỚN HƠN giá hiện tại (trước transaction),
-        // và auction phải được cập nhật đúng giá này trong cùng transaction.
+        // Bid chỉ được tạo khi giá LỚN HƠN giá hiện tại (trước transaction), giờ
+        // đặt là giờ server, và auction phải được cập nhật đúng giá này, đúng
+        // người này trong cùng transaction.
         allow create: if signedIn()
           && request.resource.data.bidderId == request.auth.uid
           && request.resource.data.auctionId == auctionId
+          && request.resource.data.createdAt == request.time
           && request.resource.data.amount is int
           && request.resource.data.amount >
                get(/databases/$(database)/documents/auctions/$(auctionId)).data.currentPrice
           && getAfter(/databases/$(database)/documents/auctions/$(auctionId)).data.currentPrice
-               == request.resource.data.amount;
+               == request.resource.data.amount
+          && getAfter(/databases/$(database)/documents/auctions/$(auctionId)).data.highestBidderId
+               == request.auth.uid;
 
         // Lịch sử giá không được sửa/xóa.
         allow update, delete: if false;

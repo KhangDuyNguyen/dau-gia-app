@@ -171,6 +171,19 @@ void main() {
       expect(find.byType(HomeShell), findsOneWidget);
     });
 
+    testWidgets('bấm "Tôi đã xác minh" sớm quá: lời nhắc không theo vào app', (
+      tester,
+    ) async {
+      await openApp(tester, user: FakeUser(email: 'khang@gmail.com'));
+      await submit(tester, 'Tôi đã xác minh');
+      expect(find.textContaining('Email chưa được xác minh'), findsOneWidget);
+
+      auth.openVerificationLink();
+      await submit(tester, 'Tôi đã xác minh');
+      expect(find.byType(HomeShell), findsOneWidget);
+      expect(find.textContaining('Email chưa được xác minh'), findsNothing);
+    });
+
     testWidgets('nhập lại mật khẩu không khớp thì không gửi đi', (
       tester,
     ) async {

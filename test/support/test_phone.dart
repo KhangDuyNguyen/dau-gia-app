@@ -30,8 +30,9 @@ import 'fake_auth.dart';
 /// Có [home] thì mở thẳng màn hình đó. Không có thì chạy cả app với router
 /// thật, bắt đầu từ màn chờ.
 ///
-/// Lưu ý: Firestore giả không chạy firestore.rules và không giả lập tranh chấp
-/// giữa hai transaction; hai việc đó phải thử với Firebase thật.
+/// Lưu ý: Firestore giả không chạy firestore.rules (kiểm tra ở
+/// tools/test_rules.mjs) và không giả lập tranh chấp giữa hai transaction (phải
+/// thử với trình giả lập Firebase hoặc Firebase thật).
 class TestPhone extends StatefulWidget {
   const TestPhone({
     super.key,
