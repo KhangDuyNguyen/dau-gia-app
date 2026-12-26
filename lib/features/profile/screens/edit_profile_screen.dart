@@ -227,6 +227,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ? const LoadingView()
           : Form(
               key: _formKey,
+              // Ô đang báo lỗi thì kiểm tra lại ngay khi gõ, để chữ đỏ mất đi.
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
