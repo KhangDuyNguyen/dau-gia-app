@@ -50,5 +50,6 @@ bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 | `profile_13_dang_xuat.png` | Hộp thoại xác nhận đăng xuất |
 
 Ảnh `profile_*` hiện có chụp ngày 26/12 trên máy ảo với **dữ liệu mẫu** (có dải đỏ "DỮ LIỆU
-MẪU" ở góc), chưa phải Firebase thật; cần chụp lại khi có file Firebase. Còn thiếu
-`profile_04_doi_mat_khau.png` và toàn bộ ảnh của module auth, auction.
+MẪU" ở góc), chưa phải Firebase thật; cần chụp lại khi có file Firebase. Riêng
+`profile_04_doi_mat_khau.png` (29/12) do test tự động vẽ ra từ màn hình thật của app, không
+phải chụp trên máy ảo. Còn thiếu toàn bộ ảnh của module auth, auction.

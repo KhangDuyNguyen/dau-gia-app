@@ -75,13 +75,13 @@ TP. Hồ Chí Minh, tháng 12/2026
 | 12 | bidding | Đồng hồ đếm ngược | Dương | [...] |
 | 13 | bidding | Lịch sử đặt giá của phiên | Dương | [...] |
 | 14 | bidding | Kết thúc phiên, xác định người thắng | Dương | [...] |
-| 15 | profile | Xem hồ sơ người dùng | Hoàng | Đã code, chưa chạy với Firebase thật |
-| 16 | profile | Sửa hồ sơ, đổi ảnh đại diện | Hoàng | Đã code, chưa chạy với Firebase thật |
-| 17 | profile | Đổi mật khẩu | Hoàng | Đã code, chưa chạy với Firebase thật |
-| 18 | profile | Phiên đấu giá của tôi | Hoàng | Đã code, chưa chạy với Firebase thật |
-| 19 | profile | Lịch sử đặt giá của tôi | Hoàng | Đã code, cần tạo index `bids.bidderId` trên Firebase |
-| 20 | profile | Yêu thích, xem gần đây (sqflite), nút tim | Hoàng | Đã code, test CRUD tự động qua |
-| 21 | profile | Cài đặt sáng/tối, đăng xuất | Hoàng | Đã code, chưa chạy trên máy ảo |
+| 15 | profile | Xem hồ sơ người dùng | Hoàng | Đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu, chưa chạy với Firebase thật |
+| 16 | profile | Sửa hồ sơ, đổi ảnh đại diện | Hoàng | Đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu, chưa chạy với Firebase thật |
+| 17 | profile | Đổi mật khẩu | Hoàng | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 18 | profile | Phiên đấu giá của tôi | Hoàng | Đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu, chưa chạy với Firebase thật |
+| 19 | profile | Lịch sử đặt giá của tôi | Hoàng | Đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu, cần tạo index `bids.bidderId` trên Firebase |
+| 20 | profile | Yêu thích, xem gần đây (sqflite), nút tim | Hoàng | Hoàn thành (test CRUD tự động qua, đã chạy thử trên máy ảo) |
+| 21 | profile | Cài đặt sáng/tối, đăng xuất | Hoàng | Đã code, đã chạy thử trên máy ảo với dữ liệu mẫu, chưa chạy với Firebase thật |
 
 ### 2.2. Minh họa chức năng
 
@@ -244,7 +244,8 @@ TP. Hồ Chí Minh, tháng 12/2026
 - **Kết quả:** mỗi phiên đã tham gia hiện giá cao nhất mình đặt, số lần đặt, giá hiện tại
   và nhãn trạng thái: **Đang dẫn đầu** (xanh), **Bị vượt giá** (cam), **Thắng** (vàng),
   **Thua** hoặc **Phiên đã hủy** (xám). Khi người khác đặt giá cao hơn, nhãn đổi từ
-  "Đang dẫn đầu" sang "Bị vượt giá" ngay. [Thử bằng 2 máy ảo, ghi kết quả vào đây.]
+  "Đang dẫn đầu" sang "Bị vượt giá" ngay. Cách tính nhãn và gom lượt đặt có test tự
+  động; chưa thử trên hai máy với Firebase thật.
 
 #### 2.2.20. Yêu thích, xem gần đây
 
@@ -311,7 +312,8 @@ một bước giá, không ai đóng được phiên khi chưa hết giờ.
 - Module profile: xem/sửa hồ sơ realtime với ảnh đại diện nén nhỏ, đổi mật khẩu, theo dõi
   các phiên mình đăng và các phiên mình đã đặt giá kèm trạng thái, yêu thích và xem gần
   đây lưu cục bộ bằng sqflite, cài đặt sáng/tối, đăng xuất. Có test tự động cho phần lưu
-  cục bộ, cách tính trạng thái đặt giá và kiểm tra dữ liệu nhập.
+  cục bộ, đọc/ghi hồ sơ, đổi mật khẩu, lịch sử đặt giá và kiểm tra dữ liệu nhập (dùng
+  Firebase giả).
 
 ### 3.2. Còn hạn chế
 
