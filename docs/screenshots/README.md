@@ -19,6 +19,10 @@ bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 | `auth_09_quen_mat_khau.png` | Màn Quên mật khẩu sau khi gửi link |
 | `auth_10_email_dat_lai.png` | Email đặt lại mật khẩu trong hộp thư (che địa chỉ email thật) |
 
+Ảnh `auth_*` chụp ngày 02/01/2027 trên máy ảo Android 16, nối với Firebase thật; địa chỉ email,
+mã và khóa trong link đã che. Riêng `auth_01` và `auth_08` chụp ngày 01/01/2027 trên trình duyệt
+với trình giả lập Firebase.
+
 ## Module auction (Đạt)
 
 | Tên file | Màn hình cần chụp |
@@ -52,4 +56,4 @@ bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 Ảnh `profile_*` hiện có chụp ngày 26/12 trên máy ảo với **dữ liệu mẫu** (có dải đỏ "DỮ LIỆU
 MẪU" ở góc), chưa phải Firebase thật; cần chụp lại khi có file Firebase. Riêng
 `profile_04_doi_mat_khau.png` (29/12) do test tự động vẽ ra từ màn hình thật của app, không
-phải chụp trên máy ảo. Còn thiếu toàn bộ ảnh của module auth, auction.
+phải chụp trên máy ảo. Còn thiếu toàn bộ ảnh của module auction.

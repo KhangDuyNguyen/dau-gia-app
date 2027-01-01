@@ -68,6 +68,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
         const SizedBox(height: 16),
         Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: TextFormField(
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,

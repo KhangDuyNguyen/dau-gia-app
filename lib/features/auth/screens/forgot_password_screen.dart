@@ -52,6 +52,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 16),
         Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: TextFormField(
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,

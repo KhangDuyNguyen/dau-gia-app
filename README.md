@@ -6,9 +6,9 @@
 đấu giá **thời gian thực**: khi một người đặt giá, màn hình của mọi người đang xem
 phiên đó cập nhật ngay, không cần tải lại.
 
-> Trạng thái (26/12): code của cả 4 module đã ghép chung và đã thử nhiều máy cùng lúc bằng
-> trình giả lập Firebase, chạy đúng `firestore.rules`. **Chưa chạy với Firebase thật** nên
-> các chức năng bên dưới vẫn ghi *Chưa hoàn thiện*.
+> Trạng thái (02/01): code của cả 4 module đã ghép chung và đã thử nhiều máy cùng lúc bằng
+> trình giả lập Firebase, chạy đúng `firestore.rules`. Module auth đã chạy với Firebase thật
+> trên Android 16. **Ba module còn lại chưa chạy với Firebase thật** nên vẫn ghi *Chưa hoàn thiện*.
 
 ## Công nghệ
 
@@ -167,11 +167,11 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | STT | Module | Chức năng | Trạng thái |
 |---|---|---|---|
 | 1 | Khung dự án | Cấu trúc thư mục, theme, route, model, interface service, rules mẫu | Hoàn thành |
-| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 2 | auth | Đăng ký tài khoản bằng email | Hoàn thành (đã chạy với Firebase thật trên Android 16, 02/01) |
+| 3 | auth | Xác thực email qua link xác minh | Hoàn thành (đã chạy với Firebase thật trên Android 16, 02/01) |
+| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Hoàn thành với số thử nghiệm của Firebase (đã chạy với Firebase thật trên Android 16, 02/01); chưa thử SMS thật |
+| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Hoàn thành (đã chạy với Firebase thật trên Android 16, 02/01) |
+| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Hoàn thành (đã chạy với Firebase thật trên Android 16, 02/01) |
 | 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
