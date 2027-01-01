@@ -181,13 +181,13 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | 13 | bidding | Đồng hồ đếm ngược | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 14 | bidding | Lịch sử đặt giá | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 15 | bidding | Kết thúc phiên khi hết giờ, xác định người thắng | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 16 | profile | Xem hồ sơ người dùng (realtime `users/{uid}`) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 17 | profile | Sửa tên, SĐT, địa chỉ, ảnh đại diện (nén < 100KB, base64 hoặc URL) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 18 | profile | Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) | Chưa hoàn thiện (đã code, chưa chạy với Firebase thật) |
-| 19 | profile | Phiên đấu giá của tôi (các phiên mình đăng, lọc theo trạng thái, người thắng) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code, test tự động qua; cần index `bids.bidderId` trên Firebase) |
-| 21 | profile | Yêu thích + xem gần đây (sqflite, CRUD), nút tim trên thẻ sản phẩm | Chưa hoàn thiện (đã code, test CRUD tự động qua; chưa chạy trên máy ảo) |
-| 22 | profile | Cài đặt sáng/tối (shared_preferences), đăng xuất | Chưa hoàn thiện (đã code, chưa chạy trên máy ảo) |
+| 16 | profile | Xem hồ sơ người dùng (realtime `users/{uid}`) | Chưa hoàn thiện (đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu; chưa chạy với Firebase thật) |
+| 17 | profile | Sửa tên, SĐT, địa chỉ, ảnh đại diện (nén < 100KB, base64 hoặc URL) | Chưa hoàn thiện (đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu; chưa chạy với Firebase thật) |
+| 18 | profile | Đổi mật khẩu (xác thực lại bằng mật khẩu cũ) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 19 | profile | Phiên đấu giá của tôi (các phiên mình đăng, lọc theo trạng thái, người thắng) | Chưa hoàn thiện (đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu; chưa chạy với Firebase thật) |
+| 20 | profile | Lịch sử đặt giá của tôi (đang dẫn đầu / bị vượt / thắng / thua) | Chưa hoàn thiện (đã code, test tự động qua, đã chạy thử trên máy ảo với dữ liệu mẫu; cần index `bids.bidderId` trên Firebase) |
+| 21 | profile | Yêu thích + xem gần đây (sqflite, CRUD), nút tim trên thẻ sản phẩm | Hoàn thành |
+| 22 | profile | Cài đặt sáng/tối (shared_preferences), đăng xuất | Chưa hoàn thiện (đã code, đã chạy thử trên máy ảo với dữ liệu mẫu; chưa chạy với Firebase thật) |
 
 ## Firebase
 
