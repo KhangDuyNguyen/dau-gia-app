@@ -311,4 +311,84 @@ void main() {
       expect(find.text('Mã OTP không đúng.'), findsNothing);
     });
   });
+
+  group('Nhập sai rồi sửa lại đúng thì chữ báo lỗi mất ngay', () {
+    Future<void> fix(
+      WidgetTester tester,
+      Finder input,
+      String valid, {
+      required String error,
+    }) async {
+      expect(find.text(error), findsOneWidget);
+      await tester.enterText(input, valid);
+      await settle(tester);
+      expect(find.text(error), findsNothing);
+    }
+
+    testWidgets('màn Đăng nhập', (tester) async {
+      await openApp(tester);
+      await tester.enterText(field('Email'), 'khang');
+      await submit(tester, 'Đăng nhập');
+
+      await fix(
+        tester,
+        field('Email'),
+        'khang@gmail.com',
+        error: 'Email không đúng định dạng',
+      );
+      // Ô chưa sửa thì vẫn nhắc.
+      expect(find.text('Vui lòng nhập mật khẩu'), findsOneWidget);
+    });
+
+    testWidgets('màn Đăng ký', (tester) async {
+      await openApp(tester);
+      await fillRegisterForm(tester, confirm: '87654321');
+
+      await fix(
+        tester,
+        field('Nhập lại mật khẩu'),
+        '12345678',
+        error: 'Mật khẩu nhập lại không khớp',
+      );
+    });
+
+    testWidgets('màn Quên mật khẩu', (tester) async {
+      await openApp(tester);
+      await tapText(tester, 'Quên mật khẩu?');
+      await submit(tester, 'Gửi link đặt lại');
+
+      await fix(
+        tester,
+        field('Email'),
+        'khang@gmail.com',
+        error: 'Vui lòng nhập email',
+      );
+    });
+
+    testWidgets('màn Nhập số điện thoại', (tester) async {
+      await openApp(tester);
+      await requestOtp(tester, '12345');
+
+      await fix(
+        tester,
+        find.byType(TextFormField),
+        '0900000001',
+        error: 'Số điện thoại không hợp lệ',
+      );
+    });
+
+    testWidgets('màn Nhập mã OTP', (tester) async {
+      await openApp(tester);
+      await requestOtp(tester, '0900000001');
+      await tester.enterText(find.byType(TextFormField), '12');
+      await submit(tester, 'Xác nhận');
+
+      await fix(
+        tester,
+        find.byType(TextFormField),
+        FakeAuthService.otpCode,
+        error: 'Mã OTP gồm 6 chữ số',
+      );
+    });
+  });
 }

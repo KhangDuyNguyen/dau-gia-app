@@ -74,6 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 24),
         Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

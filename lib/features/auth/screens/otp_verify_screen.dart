@@ -86,6 +86,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
         const SizedBox(height: 16),
         Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: TextFormField(
             controller: _codeCtrl,
             keyboardType: TextInputType.number,
