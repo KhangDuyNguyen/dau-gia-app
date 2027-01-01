@@ -120,8 +120,11 @@ class FirestoreBidService implements BidService {
   Future<bool> closeAuctionIfExpired(String auctionId) async {
     try {
       bool closed = false;
-      
+
       await _db.runTransaction((transaction) async {
+        // Firestore chạy lại hàm này khi máy khác vừa đóng phiên trước: bỏ kết
+        // quả của lượt cũ.
+        closed = false;
         final auctionRef = _db.collection(FirestoreCollections.auctions).doc(auctionId);
         final auctionSnap = await transaction.get(auctionRef);
 

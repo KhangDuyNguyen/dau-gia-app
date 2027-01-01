@@ -32,8 +32,9 @@ class AuctionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AspectRatio(
-              aspectRatio: 4 / 3,
+            // Ảnh lấy phần còn lại của ô lưới sau khi đủ chỗ cho chữ. Giữ tỉ lệ
+            // cố định thì máy nhỏ hoặc để chữ to sẽ tràn mất dòng đếm giờ.
+            Expanded(
               child: Stack(
                 fit: StackFit.expand,
                 children: [

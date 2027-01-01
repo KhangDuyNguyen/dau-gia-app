@@ -90,6 +90,20 @@ class _DeniedFirestore extends FakeFirebaseFirestore {
   );
 }
 
+/// Máy khác đóng phiên trước nên Firestore chạy lại transaction: lượt đầu bị
+/// bỏ, lượt sau thấy phiên đã đóng.
+class _RetryingFirestore extends FakeFirebaseFirestore {
+  @override
+  Future<T> runTransaction<T>(
+    TransactionHandler<T> transactionHandler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) async {
+    await super.runTransaction(transactionHandler);
+    return super.runTransaction(transactionHandler);
+  }
+}
+
 /// Độ tương phản (WCAG) thấp nhất giữa chữ [text] và nền đặc ngay dưới nó.
 double _lowestContrast(WidgetTester tester, String text) {
   final elements = find.text(text).evaluate();
@@ -329,6 +343,41 @@ void main() {
       }
 
       expect((await readAuction(db))['status'], AuctionStatus.ended);
+    });
+
+    test('nhiều máy cùng đóng phiên: chỉ máy đóng được mới trả về true', () async {
+      await seedAuction(db, sampleAuction(endsIn: Duration.zero));
+      final service = FirestoreBidService(db: db);
+      expect(await service.closeAuctionIfExpired('a1'), isTrue);
+      expect(await service.closeAuctionIfExpired('a1'), isFalse);
+
+      final slower = _RetryingFirestore();
+      await seedAuction(slower, sampleAuction(endsIn: Duration.zero));
+      expect(
+        await FirestoreBidService(db: slower).closeAuctionIfExpired('a1'),
+        isFalse,
+      );
+    });
+
+    testWidgets('hết giờ thì không còn nhắc lỗi đặt giá cũ', (tester) async {
+      final service = _FailingBidService(db, const BidException('Lỗi cũ'));
+      Widget panel({Duration endsIn = const Duration(hours: 1)}) =>
+          Scaffold(body: BidPanel(auction: sampleAuction(endsIn: endsIn)));
+
+      await tester.pumpWidget(phone(const SizedBox(), bidService: service));
+      await settleApp(tester);
+      await tester.pumpWidget(phone(panel(), bidService: service));
+      await settleApp(tester);
+      await tester.tap(find.textContaining('Đặt nhanh'));
+      await settleApp(tester);
+      expect(find.text('Lỗi cũ'), findsOneWidget);
+
+      await tester.pumpWidget(
+        phone(panel(endsIn: Duration.zero), bidService: service),
+      );
+      await settleApp(tester);
+      expect(find.text('Phiên đấu giá đã hết hạn'), findsOneWidget);
+      expect(find.text('Lỗi cũ'), findsNothing);
     });
 
     testWidgets('phiên đã hủy không đếm ngược nữa', (tester) async {

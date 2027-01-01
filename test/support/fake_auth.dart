@@ -33,7 +33,17 @@ class FakeAuthService implements AuthService {
   final _controller = StreamController<User?>.broadcast();
   User? _current;
   int signOutCalls = 0;
+  int verificationEmails = 0;
+  final resetEmails = <String>[];
+  final otpRequests = <({String phone, int? resendToken})>[];
+
   AuthFailure? signInError;
+  AuthFailure? registerError;
+  AuthFailure? resetError;
+  AuthFailure? otpSendError;
+
+  /// Mã OTP đúng; mã khác bị báo sai.
+  static const otpCode = '123456';
 
   void emit(User? user) {
     _current = user;
@@ -63,9 +73,44 @@ class FakeAuthService implements AuthService {
     required String password,
     required String displayName,
   }) async {
+    if (registerError != null) throw registerError!;
     emit(FakeUser(email: email));
     await Future<void>.delayed(Duration.zero);
     _current = FakeUser(email: email, displayName: displayName);
+  }
+
+  @override
+  Future<void> sendEmailVerification() async => verificationEmails++;
+
+  /// Người dùng mở email và bấm vào link xác minh.
+  void openVerificationLink() => (_current! as FakeUser).emailVerified = true;
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    if (resetError != null) throw resetError!;
+    resetEmails.add(email);
+  }
+
+  @override
+  Future<void> sendOtp({
+    required String phoneNumber,
+    required void Function(String verificationId, int? resendToken) onCodeSent,
+    required void Function(String message) onError,
+    void Function()? onAutoVerified,
+    int? resendToken,
+  }) async {
+    otpRequests.add((phone: phoneNumber, resendToken: resendToken));
+    if (otpSendError != null) return onError(otpSendError!.message);
+    onCodeSent('id-$phoneNumber', 7);
+  }
+
+  @override
+  Future<void> verifyOtp({
+    required String verificationId,
+    required String smsCode,
+  }) async {
+    if (smsCode != otpCode) throw const AuthFailure('Mã OTP không đúng.');
+    emit(FakeUser(phoneNumber: verificationId.substring(3)));
   }
 
   @override

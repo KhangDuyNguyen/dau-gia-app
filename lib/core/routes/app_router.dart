@@ -16,7 +16,7 @@ class AppRouter {
   static GoRouter create(AuthProvider auth) {
     return GoRouter(
       initialLocation: AppRoutes.splash,
-      refreshListenable: auth,
+      refreshListenable: auth.sessionChanges,
       // AuthGate: Splash -> Login / Xác minh email / Home (xem auth_gate.dart).
       redirect: (context, state) => authGateRedirect(
         initialized: auth.initialized,

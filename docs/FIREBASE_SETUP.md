@@ -9,9 +9,14 @@ riêng, và gửi mã SHA-1 của máy mình (mục 6).
 > đăng ký app Android và iOS. **Không tạo project mới**, chỉ làm tiếp:
 >
 > 1. Dương thêm cả nhóm vào project: **Project settings → Users and permissions → Add member**.
-> 2. Bật **Phone** và thêm số thử (mục 2).
-> 3. Đăng lại `firestore.rules` vì có rule mới, rồi tạo index `bids.bidderId` (mục 3).
+> 2. Bật **Phone**, thêm số thử và cho phép SMS tới Việt Nam (mục 2).
+> 3. Đăng lại `firestore.rules` vì có rule mới (đổi lần cuối 26/12), rồi tạo index `bids.bidderId` (mục 3).
 > 4. Thêm SHA-1/SHA-256 của từng máy (mục 6), gửi lại file cấu hình (mục 7).
+>
+> **Cập nhật 02/01/2027:** tài khoản của Khang chưa được thêm vào `dau-gia-app-23d60`, nên
+> Khang dùng project riêng `dau-gia-app-hutech` để chạy thử module auth. Project này đã làm
+> xong mục 1–3, đã đăng ký app Android và SHA của máy Khang. Bốn việc ở trên vẫn cần làm nếu
+> nhóm dùng tiếp `dau-gia-app-23d60`.
 
 ## 1. Tạo project
 
@@ -31,7 +36,10 @@ riêng, và gửi mã SHA-1 của máy mình (mục 6).
    Chạy app bằng `flutter run --dart-define=PHONE_TEST_MODE=true` để bỏ qua bước kiểm tra
    app (Play Integrity / reCAPTCHA) khi dùng số thử trên máy ảo. Ở chế độ này số thật không nhận SMS.
    Ô nhập SĐT nhận cả số VN (`0900000001`) lẫn số quốc tế dạng `+1 650-555-3434`.
-4. Tab **Templates** → biểu tượng ngôn ngữ → chọn **Vietnamese** để email xác minh/đặt lại mật khẩu bằng tiếng Việt.
+4. Tab **Settings** → **SMS region policy** → giữ **Allow**, chọn **Vietnam (VN)** → **Save**.
+   Project mới để trống danh sách này nên chặn mọi số, kể cả số thử; khi đó app báo "Phương thức
+   đăng nhập này chưa được bật trong Firebase." dù đã bật Phone.
+5. Tab **Templates** → biểu tượng ngôn ngữ → chọn **Vietnamese** để email xác minh/đặt lại mật khẩu bằng tiếng Việt.
 
 ## 3. Tạo Firestore
 
@@ -40,10 +48,21 @@ riêng, và gửi mã SHA-1 của máy mình (mục 6).
 3. Chọn **Start in production mode** → **Create**.
 4. Tab **Rules** → xóa nội dung cũ → dán toàn bộ file [`firestore.rules`](../firestore.rules) → **Publish**.
 5. Index cho màn hình **Lịch sử đặt giá của tôi** (module profile): tab **Indexes** →
-   **Single field** → **Add exemption** → Collection ID `bids`, Field path `bidderId` →
-   bật **Collection group scope / Ascending** → **Save** (đợi vài phút cho index chạy xong).
+   **Automatic** (trước đây tên là *Single field*) → **Add exemption** → Collection ID `bids`,
+   Field path `bidderId`, chọn cả **Collection** lẫn **Collection group** → **Next** → bật
+   **Ascending** ở cột **Collection group scope** → **Save** (đợi vài phút cho index chạy xong).
    Cấu hình giống hệt có trong [`firestore.indexes.json`](../firestore.indexes.json).
    Nếu quên bước này, màn hình sẽ báo lỗi kèm đường link tạo index (mở link là tạo được).
+
+### Kiểm tra rules trước khi đăng
+
+Sửa `firestore.rules` thì chạy lệnh dưới ở thư mục gốc của dự án. Lệnh mở trình giả lập
+Firestore ngay trên máy (không đụng tới project thật), thử 32 tình huống được phép và bị
+chặn, rồi tự tắt. Cần Java 25 và Node 22 trở lên; lần đầu tải khoảng 180 MB.
+
+```powershell
+npx firebase-tools@16 emulators:exec --only firestore --project demo-dau-gia --config firebase.emulator.json "node --test tools/test_rules.mjs"
+```
 
 ## 4. Cài công cụ dòng lệnh (PowerShell)
 

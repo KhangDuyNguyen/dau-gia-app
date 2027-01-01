@@ -40,7 +40,7 @@ class FirebaseAuthService implements AuthService {
       final user = cred.user!;
       await user.updateDisplayName(displayName.trim());
       // Gửi email xác minh TRƯỚC khi ghi hồ sơ: nếu Firestore lỗi thì người
-      // dùng vẫn nhận được link và hồ sơ sẽ được tạo lại ở lần đăng nhập sau.
+      // dùng vẫn nhận được link và hồ sơ sẽ được tạo bù khi xác minh xong.
       await user.sendEmailVerification();
       await _createProfileIfMissing(
         user,
@@ -52,7 +52,7 @@ class FirebaseAuthService implements AuthService {
     } on FirebaseException catch (e) {
       throw AuthFailure(
         'Đã tạo tài khoản và gửi email xác minh, nhưng chưa lưu được hồ sơ '
-        '(${e.code}). Hồ sơ sẽ được tạo lại khi bạn đăng nhập.',
+        '(${e.code}). Hồ sơ sẽ được tạo lại khi bạn xác minh xong email.',
       );
     }
   }
@@ -71,17 +71,7 @@ class FirebaseAuthService implements AuthService {
     } on FirebaseAuthException catch (e) {
       throw translateAuthError(e);
     }
-    // Bù hồ sơ nếu lúc đăng ký chưa ghi được (không chặn việc đăng nhập).
-    final user = cred.user!;
-    try {
-      await _createProfileIfMissing(
-        user,
-        displayName: user.displayName ?? email.trim().split('@').first,
-        email: user.email,
-      );
-    } on FirebaseException {
-      // Bỏ qua: lần đăng nhập sau sẽ thử lại.
-    }
+    await _backfillProfile(cred.user!);
   }
 
   @override
@@ -104,7 +94,11 @@ class FirebaseAuthService implements AuthService {
     } on FirebaseAuthException catch (e) {
       throw translateAuthError(e);
     }
-    return _auth.currentUser?.emailVerified ?? false;
+    // Sau reload() Firebase tạo object User mới, phải đọc lại.
+    final fresh = _auth.currentUser;
+    if (fresh == null || !fresh.emailVerified) return false;
+    await _backfillProfile(fresh);
+    return true;
   }
 
   @override
@@ -112,6 +106,8 @@ class FirebaseAuthService implements AuthService {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
     } on FirebaseAuthException catch (e) {
+      // Màn hình ghi "đã gửi, nếu email này đã đăng ký" nên không báo riêng.
+      if (e.code == 'user-not-found') return;
       throw translateAuthError(e);
     }
   }
@@ -189,6 +185,20 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<void> signOut() => _auth.signOut();
+
+  /// Tạo bù hồ sơ nếu lúc đăng ký chưa ghi được. Lỗi thì bỏ qua để không chặn
+  /// người dùng vào app; lần đăng nhập sau sẽ thử lại.
+  Future<void> _backfillProfile(User user) async {
+    try {
+      await _createProfileIfMissing(
+        user,
+        displayName: user.displayName ?? user.email?.split('@').first ?? '',
+        email: user.email,
+      );
+    } on FirebaseException {
+      // Xem ghi chú ở trên.
+    }
+  }
 
   /// Tạo `users/{uid}` nếu chưa có (không ghi đè hồ sơ đã chỉnh sửa).
   Future<void> _createProfileIfMissing(

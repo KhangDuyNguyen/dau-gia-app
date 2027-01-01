@@ -32,6 +32,20 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Chỉ báo khi phải chọn lại màn hình: đăng nhập, đăng xuất, xác minh xong.
+  ///
+  /// Router nghe cái này chứ không nghe cả AuthProvider. Mỗi lần được báo,
+  /// router dựng lại đường dẫn hiện tại; trúng lúc người dùng bấm Quay lại thì
+  /// trang vừa đóng hiện lại.
+  Listenable get sessionChanges => _session;
+  final _session = ValueNotifier((false, false, false));
+
+  @override
+  void notifyListeners() {
+    _session.value = (_initialized, isLoggedIn, needsEmailVerification);
+    super.notifyListeners();
+  }
+
   User? _user;
   bool _initialized = false;
   bool _isLoading = false;
@@ -217,6 +231,7 @@ class AuthProvider extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
+    _session.dispose();
     super.dispose();
   }
 }

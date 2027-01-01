@@ -20,6 +20,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Timer? _cooldownTimer;
   int _cooldown = 0;
 
+  /// Vừa bấm "Tôi đã xác minh" nhưng email vẫn chưa được xác minh.
+  bool _notYet = false;
+
   @override
   void initState() {
     super.initState();
@@ -43,12 +46,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     if (auth.isLoading) return;
     final verified = await auth.checkEmailVerified();
     if (!mounted) return;
-    if (!verified && auth.errorMessage == null) {
-      showAppSnack(
-        context,
-        'Email chưa được xác minh. Hãy bấm vào link trong email.',
-      );
-    }
+    // Ghi ngay trong màn này: SnackBar sẽ theo sang trang chủ.
+    setState(() => _notYet = !verified && auth.errorMessage == null);
     // Nếu đã xác minh, router tự chuyển vào trang chủ.
   }
 
@@ -100,7 +99,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
-        ErrorText(auth.errorMessage),
+        ErrorText(
+          auth.errorMessage ??
+              (_notYet
+                  ? 'Email chưa được xác minh. Hãy bấm vào link trong email.'
+                  : null),
+        ),
         LoadingButton(
           label: 'Tôi đã xác minh',
           loading: auth.isLoading,

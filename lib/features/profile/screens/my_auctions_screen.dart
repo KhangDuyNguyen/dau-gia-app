@@ -148,12 +148,13 @@ class _MyAuctionTile extends StatelessWidget {
         children: [
           PriceText(a.currentPrice, fontSize: 14),
           Text(result, maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(
-            status == AuctionStatus.active
-                ? 'Kết thúc ${Formatters.dateTime(a.endTime)}'
-                : 'Kết thúc lúc ${Formatters.dateTime(a.endTime)}',
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(switch (status) {
+            AuctionStatus.active =>
+              'Kết thúc ${Formatters.dateTime(a.endTime)}',
+            AuctionStatus.ended =>
+              'Kết thúc lúc ${Formatters.dateTime(a.endTime)}',
+            _ => 'Dự kiến kết thúc ${Formatters.dateTime(a.endTime)}',
+          }, style: theme.textTheme.bodySmall),
         ],
       ),
       isThreeLine: true,

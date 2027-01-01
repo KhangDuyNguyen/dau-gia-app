@@ -88,6 +88,10 @@ class _AuctionFormState extends State<_AuctionForm> {
   bool _pickingImage = false;
   bool _submitted = false;
 
+  /// Khóa nút từ lúc bấm Đăng. `isSaving` chỉ bật sau khi lấy xong tên người
+  /// bán, bấm thêm lần nữa trong lúc đó sẽ tạo hai phiên.
+  bool _posting = false;
+
   bool get _isEdit => widget.initial != null;
 
   static const _presets = [
@@ -188,6 +192,7 @@ class _AuctionFormState extends State<_AuctionForm> {
   }
 
   Future<void> _submit() async {
+    if (_posting) return;
     FocusScope.of(context).unfocus();
     setState(() => _submitted = true);
     final formOk = _formKey.currentState!.validate();
@@ -231,6 +236,7 @@ class _AuctionFormState extends State<_AuctionForm> {
       _showSnack('Bạn cần đăng nhập để đăng sản phẩm');
       return;
     }
+    setState(() => _posting = true);
     final sellerName = await publicNameOf(user, context.read<UserService>());
     if (!mounted) return;
 
@@ -258,13 +264,14 @@ class _AuctionFormState extends State<_AuctionForm> {
       _showSnack('Đã đăng sản phẩm đấu giá');
       context.pushReplacement(AppRoutes.auctionDetailPath(id));
     } else {
+      setState(() => _posting = false);
       _showSnack(provider.errorMessage ?? 'Không đăng được sản phẩm');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final saving = context.watch<AuctionProvider>().isSaving;
+    final saving = _posting || context.watch<AuctionProvider>().isSaving;
     final theme = Theme.of(context);
     final now = DateTime.now();
     final endError = _submitted
