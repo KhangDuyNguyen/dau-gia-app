@@ -167,11 +167,11 @@ Chi tiết từng ngày: [docs/TASKS.md](docs/TASKS.md). Nhật ký: [docs/DAILY
 | STT | Module | Chức năng | Trạng thái |
 |---|---|---|---|
 | 1 | Khung dự án | Cấu trúc thư mục, theme, route, model, interface service, rules mẫu | Hoàn thành |
-| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
-| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
+| 2 | auth | Đăng ký tài khoản bằng email | Chưa hoàn thiện (đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase; chưa chạy với Firebase thật) |
+| 3 | auth | Xác thực email qua link xác minh | Chưa hoàn thiện (đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase; chưa chạy với Firebase thật) |
+| 4 | auth | Đăng nhập bằng số điện thoại + mã OTP | Chưa hoàn thiện (đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase; chưa chạy với Firebase thật) |
+| 5 | auth | Đăng nhập email / đăng xuất / ghi nhớ đăng nhập | Chưa hoàn thiện (đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase; chưa chạy với Firebase thật) |
+| 6 | auth | Quên mật khẩu (gửi email đặt lại) | Chưa hoàn thiện (đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase; chưa chạy với Firebase thật) |
 | 7 | auction | Đăng sản phẩm đấu giá (ảnh URL hoặc base64 < 300KB) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 8 | auction | Xem danh sách phiên đấu giá (realtime) | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |
 | 9 | auction | Tìm kiếm, lọc, sắp xếp | Chưa hoàn thiện (đã code, test tự động qua; chưa chạy với Firebase thật) |

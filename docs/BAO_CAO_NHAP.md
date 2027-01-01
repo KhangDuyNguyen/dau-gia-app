@@ -61,11 +61,11 @@ TP. Hồ Chí Minh, tháng 12/2026
 
 | STT | Module | Chức năng | Người làm | Trạng thái |
 |---|---|---|---|---|
-| 1 | auth | Đăng ký bằng email | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
-| 2 | auth | Xác thực email qua link | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
-| 3 | auth | Đăng nhập SĐT + OTP | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
-| 4 | auth | Đăng nhập / đăng xuất / ghi nhớ đăng nhập | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
-| 5 | auth | Quên mật khẩu | Khang | Đã code, test tự động qua, chưa chạy với Firebase thật |
+| 1 | auth | Đăng ký bằng email | Khang | Đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase, chưa chạy với Firebase thật |
+| 2 | auth | Xác thực email qua link | Khang | Đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase, chưa chạy với Firebase thật |
+| 3 | auth | Đăng nhập SĐT + OTP | Khang | Đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase, chưa chạy với Firebase thật |
+| 4 | auth | Đăng nhập / đăng xuất / ghi nhớ đăng nhập | Khang | Đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase, chưa chạy với Firebase thật |
+| 5 | auth | Quên mật khẩu | Khang | Đã code, test tự động qua, đã chạy đủ luồng với trình giả lập Firebase, chưa chạy với Firebase thật |
 | 6 | auction | Đăng sản phẩm đấu giá | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
 | 7 | auction | Danh sách phiên (realtime) | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
 | 8 | auction | Tìm kiếm, lọc, sắp xếp | Đạt | Đã code, test tự động qua, chưa chạy với Firebase thật |
@@ -85,6 +85,10 @@ TP. Hồ Chí Minh, tháng 12/2026
 
 ### 2.2. Minh họa chức năng
 
+> Ảnh của module auth (2.2.1–2.2.5) chụp ngày 01/01/2027 từ app mở trên trình duyệt ở cỡ màn
+> hình điện thoại, nối với trình giả lập Firebase, tài khoản trong ảnh là tài khoản thử.
+> [Chạy được với Firebase thật thì chụp lại và bỏ ghi chú này.]
+
 #### 2.2.1. Đăng ký bằng email
 
 ![Form đăng ký](screenshots/auth_01_dang_ky.png)
@@ -100,7 +104,7 @@ TP. Hồ Chí Minh, tháng 12/2026
 #### 2.2.2. Xác thực email qua link
 
 ![Màn chờ xác minh](screenshots/auth_03_cho_xac_minh.png)
-![Email xác minh](screenshots/auth_04_email_xac_minh.png)
+[Chưa có ảnh email xác minh `auth_04_email_xac_minh.png`: cần Firebase thật gửi vào hộp thư thật.]
 
 - **Cách thao tác:** mở email, bấm link xác minh rồi quay lại app. Không thấy email thì bấm
   **Gửi lại email xác minh** (mỗi lần gửi cách nhau 60 giây).
@@ -118,8 +122,8 @@ TP. Hồ Chí Minh, tháng 12/2026
   **Gửi lại mã**.
 - **Kết quả:** đúng mã thì vào Trang chủ. Lần đăng nhập đầu tiên app tự tạo hồ sơ với tên
   dạng "Người dùng 001" (3 số cuối) để không lộ số điện thoại cho người khác. Sai mã thì báo
-  "Mã OTP không đúng." và cho nhập lại. [Nếu video demo dùng số điện thoại thử nghiệm của
-  Firebase thì ghi rõ ở đây: không có SMS thật.]
+  "Mã OTP không đúng." và cho nhập lại. Ảnh chụp ở chế độ demo: dùng số điện thoại thử
+  nghiệm, không có SMS thật. [Video demo dùng số thật thì sửa lại câu này.]
 
 #### 2.2.4. Đăng nhập, đăng xuất, ghi nhớ đăng nhập
 
@@ -137,7 +141,7 @@ TP. Hồ Chí Minh, tháng 12/2026
 #### 2.2.5. Quên mật khẩu
 
 ![Quên mật khẩu](screenshots/auth_09_quen_mat_khau.png)
-![Email đặt lại mật khẩu](screenshots/auth_10_email_dat_lai.png)
+[Chưa có ảnh email đặt lại `auth_10_email_dat_lai.png`: cần Firebase thật gửi vào hộp thư thật.]
 
 - **Cách thao tác:** ở màn Đăng nhập bấm **Quên mật khẩu?** → nhập email → **Gửi link đặt
   lại** → mở email, bấm link và đặt mật khẩu mới trên trang của Firebase.
@@ -292,6 +296,26 @@ Rules được kiểm tra riêng bằng `tools/test_rules.mjs`: 32 tình huống
 đều đúng, ví dụ chỉ chính chủ đọc được email và số điện thoại, giá mới phải cao hơn ít nhất
 một bước giá, không ai đóng được phiên khi chưa hết giờ.
 
+### 2.4. Kiểm thử đăng ký, đăng nhập
+
+Thử ngày 01/01/2027 bằng trình giả lập Firebase chính thức của Google (cả Authentication lẫn
+Firestore, chạy đúng `firestore.rules` của app). App mở trong trình duyệt, sáu cửa sổ là sáu
+máy riêng; mỗi bước bấm trên màn hình rồi đối chiếu với dữ liệu Firebase lưu lại. Cả 43 bước
+kiểm tra đều đạt. **Chưa thử với Firebase thật:** email chưa gửi vào hộp thư thật, OTP chưa qua
+SMS thật và chưa qua bước kiểm tra app của Google trên Android.
+
+| Chức năng | Tình huống đã thử | Kết quả |
+|---|---|---|
+| Đăng ký | Bỏ trống, nhập sai, email đã có người dùng, nhập đúng | Chỉ nhập đúng mới tạo tài khoản; hồ sơ `users/{uid}` lưu đúng tên và email |
+| Xác minh email | Bấm "Tôi đã xác minh" khi chưa mở link, gửi lại email, tắt app mở lại, mở link | Chưa mở link thì luôn bị giữ lại; mở link xong thì vài giây sau app tự vào Trang chủ |
+| Đăng nhập | Sai mật khẩu, email lạ, chưa xác minh, tài khoản bị khóa, mất mạng, nhập đúng | Mỗi trường hợp báo đúng lý do; sai mật khẩu và email lạ báo giống hệt nhau |
+| Ghi nhớ đăng nhập | Bật rồi mở lại app, tắt rồi mở lại app | Bật thì vào thẳng Trang chủ; tắt thì phải đăng nhập lại, email được điền sẵn |
+| OTP số điện thoại | Số sai, mã sai, mã đúng, gửi lại mã, đăng nhập lần hai | Gửi lại được sau đúng 60 giây; lần hai vào đúng tài khoản cũ, không tạo trùng |
+| Quên mật khẩu | Email lạ, email có tài khoản, đặt mật khẩu mới | Email lạ không bị lộ; mật khẩu cũ hết dùng được, mật khẩu mới vào được |
+
+Lần thử này tìm ra một lỗi và đã sửa: nhập sai rồi sửa lại đúng mà chữ báo lỗi đỏ vẫn còn cho
+tới khi bấm nút lần nữa (cả năm form đăng ký, đăng nhập, OTP, quên mật khẩu).
+
 ---
 
 ## 3. KẾT LUẬN
@@ -302,7 +326,7 @@ một bước giá, không ai đóng được phiên khi chưa hết giờ.
 - Module auth: đăng ký có xác minh email, đăng nhập bằng email hoặc OTP số điện thoại, quên
   mật khẩu, ghi nhớ đăng nhập, tự chuyển màn hình theo trạng thái đăng nhập, mọi lỗi của
   Firebase đều báo bằng tiếng Việt. Có test tự động cho phần gọi Firebase (dùng bản giả) và
-  cho từng màn hình.
+  cho từng màn hình; cả năm chức năng đã chạy đủ luồng với trình giả lập Firebase (mục 2.4).
 - Ghép bốn module: một test tự động mở ba máy cùng lúc và đi hết luồng đăng nhập (đăng ký
   email, mật khẩu, OTP) → đăng bán → đặt giá qua lại → hết giờ, kiểm tra mọi máy tự cập nhật
   giá và hiện đúng người thắng. Test dùng Firebase giả nên vẫn cần thử trên máy thật.
@@ -316,6 +340,8 @@ một bước giá, không ai đóng được phiên khi chưa hết giờ.
 ### 3.2. Còn hạn chế
 
 - [Cập nhật theo kết quả chạy thử thật.]
+- Đăng ký, đăng nhập mới chạy với trình giả lập Firebase, chưa thử với email thật, SMS thật và
+  trên điện thoại.
 - Ảnh lưu base64 trong Firestore nên phải nén nhỏ, chất lượng ảnh bị giảm.
 - Yêu thích và xem gần đây chỉ lưu trên một máy, đổi điện thoại thì mất.
 - Lịch sử đặt giá của tôi cần tạo thêm index trên Firestore.

@@ -20,20 +20,21 @@
 
 - [ ] Tạo project Firebase, bật Auth (Email/Password, Phone), Firestore, publish rules — _Dương đã tạo project `dau-gia-app-23d60`, bật Email/Password và Firestore; còn bật Phone + số thử, đăng lại rules mới (đổi thêm ngày 26/12), tạo index `bids.bidderId`_
 - [ ] Gửi `firebase_options.dart` + `google-services.json` cho nhóm, thêm SHA-1 của từng người
-- [ ] `FirebaseAuthService`: registerWithEmail (tạo `users/{uid}` ngay trong FirebaseAuthService, bù lại khi đăng nhập nếu thiếu), sendEmailVerification — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] Màn hình Đăng ký + validate form — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] Màn hình Xác minh email (kiểm tra lại, gửi lại) — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] Màn hình Đăng nhập email, chặn tài khoản chưa xác minh, nhớ email + ô "Ghi nhớ đăng nhập" (shared_preferences) — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] OTP: PhoneLoginScreen (gửi mã) + OtpVerifyScreen (nhập mã, gửi lại sau 60s) — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] Chế độ demo OTP với số điện thoại test của Firebase (`--dart-define=PHONE_TEST_MODE=true`) — _đã code (18/12), chờ chạy thử_
-- [ ] Quên mật khẩu — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] Đăng xuất; `AuthProvider` + AuthGate (`features/auth/auth_gate.dart`: Splash → Login / Xác minh email / Home) — _đã code (18/12), chờ chạy thử với Firebase thật_
-- [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`) — _đã code (18/12), chờ chạy thử với Firebase thật_
+- [ ] `FirebaseAuthService`: registerWithEmail (tạo `users/{uid}` ngay trong FirebaseAuthService, bù lại khi đăng nhập nếu thiếu), sendEmailVerification — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Màn hình Đăng ký + validate form — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Màn hình Xác minh email (kiểm tra lại, gửi lại) — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Màn hình Đăng nhập email, chặn tài khoản chưa xác minh, nhớ email + ô "Ghi nhớ đăng nhập" (shared_preferences) — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] OTP: PhoneLoginScreen (gửi mã) + OtpVerifyScreen (nhập mã, gửi lại sau 60s) — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Chế độ demo OTP với số điện thoại test của Firebase (`--dart-define=PHONE_TEST_MODE=true`) — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Quên mật khẩu — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Đăng xuất; `AuthProvider` + AuthGate (`features/auth/auth_gate.dart`: Splash → Login / Xác minh email / Home) — _đã code (18/12), đã chạy đủ với trình giả lập Firebase (01/01), chờ Firebase thật_
+- [ ] Dịch lỗi FirebaseAuthException sang tiếng Việt (`AuthFailure`) — _đã code (18/12), đã thử 5 lỗi thường gặp với trình giả lập Firebase (01/01), chờ Firebase thật_
 - [x] Ghép module của Hoàng và Dương, sửa lỗi khi ghép, test luồng 3 máy (`test/auction_flow_test.dart`) — _22/12_
 - [x] Test tự động cho auth: `FirebaseAuthService` và các màn hình qua router thật; sửa 4 lỗi tìm được — _23/12_
 - [x] Ghép luồng đầy đủ đăng nhập → đăng bán → đặt giá → kết thúc: `test/auction_flow_test.dart` chạy cả app trên 3 máy; sửa 2 lỗi tìm được — _25/12_
 - [x] Thử nhiều máy cùng lúc bằng trình giả lập Firebase, kiểm tra và siết `firestore.rules` (`tools/test_rules.mjs`); sửa 5 lỗi tìm được — _26/12_
-- [ ] Báo cáo phần auth (2.2.1–2.2.5) — _đã viết (23/12), còn thiếu ảnh chụp màn hình_
+- [x] Chạy đủ 5 chức năng auth trên app với trình giả lập Firebase (43 bước, mục 2.4 của `docs/BAO_CAO_NHAP.md`); sửa lỗi chữ báo lỗi không mất khi nhập lại đúng — _01/01_
+- [ ] Báo cáo phần auth (2.2.1–2.2.5) — _đã viết (23/12), có 8/10 ảnh chụp với trình giả lập (01/01); còn 2 ảnh email cần Firebase thật_
 - [ ] Hằng ngày: review & merge PR vào `develop`
 
 ## Đạt — `feature/dat-auction`
