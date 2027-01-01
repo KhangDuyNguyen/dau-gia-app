@@ -53,4 +53,7 @@ với trình giả lập Firebase.
 | `profile_12_cai_dat_toi.png` | Cài đặt, giao diện tối |
 | `profile_13_dang_xuat.png` | Hộp thoại xác nhận đăng xuất |
 
-Module auction và profile chưa có ảnh: cần file Firebase thật để đăng nhập trên máy ảo.
+Ảnh `profile_*` hiện có chụp ngày 26/12 trên máy ảo với **dữ liệu mẫu** (có dải đỏ "DỮ LIỆU
+MẪU" ở góc), chưa phải Firebase thật; cần chụp lại khi có file Firebase. Riêng
+`profile_04_doi_mat_khau.png` (29/12) do test tự động vẽ ra từ màn hình thật của app, không
+phải chụp trên máy ảo. Còn thiếu toàn bộ ảnh của module auction.
