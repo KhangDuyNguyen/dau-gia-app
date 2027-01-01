@@ -19,8 +19,9 @@ bản nháp báo cáo (`docs/BAO_CAO_NHAP.md`) hiện ảnh.
 | `auth_09_quen_mat_khau.png` | Màn Quên mật khẩu sau khi gửi link |
 | `auth_10_email_dat_lai.png` | Email đặt lại mật khẩu trong hộp thư (che địa chỉ email thật) |
 
-Ảnh `auth_*` hiện có chụp ngày 01/01/2027 từ app mở trên trình duyệt, nối với trình giả lập
-Firebase. Còn thiếu `auth_04` và `auth_10` vì cần Firebase thật gửi email vào hộp thư thật.
+Ảnh `auth_*` chụp ngày 02/01/2027 trên máy ảo Android 16, nối với Firebase thật; địa chỉ email,
+mã và khóa trong link đã che. Riêng `auth_01` và `auth_08` chụp ngày 01/01/2027 trên trình duyệt
+với trình giả lập Firebase.
 
 ## Module auction (Đạt)
 

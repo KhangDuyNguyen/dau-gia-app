@@ -46,3 +46,6 @@ Mẫu:
 
 ### Ngày 17 — 01/01/2027
 - **Khang** — Đã làm: chạy đủ 5 chức năng auth trên app với trình giả lập Firebase (43 bước: đăng ký, xác minh email, đăng nhập, ghi nhớ, OTP, quên mật khẩu, cả các trường hợp sai), chụp 8 ảnh cho báo cáo. Sửa 1 lỗi tìm ra: nhập lại đúng mà chữ báo lỗi đỏ không mất ở cả 5 form auth; thêm 5 test. · Tiếp theo: chạy với Firebase thật, chụp 2 ảnh email, bật Phone + số thử, đăng rules mới, tạo index `bids.bidderId`. · Vướng: máy chưa có file Firebase và Android SDK.
+
+### Ngày 18 — 02/01/2027
+- **Khang** — Đã làm: chạy 5 chức năng auth với Firebase thật (project `dau-gia-app-hutech`) trên máy ảo Android 16: đăng ký, xác minh qua email thật, đăng nhập, ghi nhớ, OTP bằng số thử, đặt lại mật khẩu; chụp lại 6 ảnh và thêm 2 ảnh email cho báo cáo. Tìm ra project Firebase mới chặn SMS tới mọi nước, bổ sung bước SMS region policy vào `docs/FIREBASE_SETUP.md`. · Tiếp theo: merge PR #11, #12; nhóm chốt project Firebase dùng chung rồi chạy thử 3 module còn lại; quay video demo. · Vướng: tài khoản Khang chưa được thêm vào `dau-gia-app-23d60`; chưa thử SMS thật.
