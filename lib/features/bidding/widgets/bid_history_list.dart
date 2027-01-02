@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -21,6 +22,15 @@ class _BidHistoryListState extends State<BidHistoryList> {
   /// Firestore mỗi lần BidProvider thông báo (2 lần cho mỗi lượt đặt giá).
   late final Stream<List<BidModel>> _bids;
 
+  /// Số lượng bid trước đó để phát hiện bid mới
+  int _previousBidCount = 0;
+
+  /// Flag để bỏ qua âm thanh lần đầu load dữ liệu
+  bool _isFirstLoad = true;
+
+  /// ID của người dẫn đầu trước đó
+  String? _previousLeaderId;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +44,62 @@ class _BidHistoryListState extends State<BidHistoryList> {
     if (diff.inHours < 1) return '${diff.inMinutes} phút trước';
     if (diff.inDays < 1) return '${diff.inHours} giờ trước';
     return '${diff.inDays} ngày trước';
+  }
+
+  /// Phát âm thanh thông báo khi có bid mới
+  void _playNotificationSound() {
+    // Sử dụng âm thanh hệ thống của Flutter
+    SystemSound.play(SystemSoundType.alert);
+  }
+
+  /// Hiển thị SnackBar thông báo bị vượt giá
+  void _showOutbidSnackBar(BuildContext context, BidModel newLeaderBid) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    '⚠ Bạn đã bị vượt giá!',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${newLeaderBid.bidderName} đặt giá ${Formatters.currency(newLeaderBid.amount)}',
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.orange[700],
+        duration: const Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Đặt giá',
+          textColor: Colors.white,
+          onPressed: () {
+            // Scroll to bid panel (optional - nếu có ScrollController)
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Kiểm tra xem user có đang tham gia đấu giá phiên này không
+  bool _isUserParticipating(List<BidModel> bids, String? userId) {
+    if (userId == null) return false;
+    return bids.any((bid) => bid.bidderId == userId);
   }
 
   @override
@@ -72,6 +138,34 @@ class _BidHistoryListState extends State<BidHistoryList> {
         }
 
         final bids = snapshot.data!;
+        final currentLeader = bids.firstOrNull;
+
+        // Phát âm thanh + hiển thị SnackBar nếu:
+        // 1. Không phải lần đầu load
+        // 2. Có bid mới (số lượng tăng)
+        // 3. User đã tham gia đấu giá phiên này (có ít nhất 1 bid)
+        // 4. Người dẫn đầu thay đổi
+        // 5. Người dẫn đầu mới không phải là mình (bị vượt giá)
+        if (!_isFirstLoad && 
+            bids.length > _previousBidCount &&
+            _isUserParticipating(bids, currentUserId)) {
+          // Kiểm tra người dẫn đầu có thay đổi không
+          final leaderChanged = currentLeader != null && 
+                                 currentLeader.bidderId != _previousLeaderId;
+          
+          // Phát âm + hiển thị SnackBar nếu người dẫn đầu thay đổi và không phải là mình
+          if (leaderChanged && currentLeader.bidderId != currentUserId) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _playNotificationSound();
+              _showOutbidSnackBar(context, currentLeader);
+            });
+          }
+        }
+
+        // Cập nhật state
+        _previousBidCount = bids.length;
+        _previousLeaderId = currentLeader?.bidderId;
+        _isFirstLoad = false;
 
         if (bids.isEmpty) {
           return Center(
